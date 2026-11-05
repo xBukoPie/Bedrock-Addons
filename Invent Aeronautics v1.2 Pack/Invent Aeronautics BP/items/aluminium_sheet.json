@@ -1,0 +1,1 @@
+{"format_version":"1.21.100","minecraft:item":{"description":{"identifier":"ipvp_as:aluminium_sheet","menu_category":{"category":"items"}},"components":{"minecraft:icon":"ipvp_as:aluminium_sheet","minecraft:display_name":{"value":"item.ipvp_as:aluminium_sheet.name"},"minecraft:max_stack_size":64}}}

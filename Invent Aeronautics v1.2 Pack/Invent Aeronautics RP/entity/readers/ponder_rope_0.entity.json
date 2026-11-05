@@ -1,0 +1,88 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ipvp_as:reader_ponder_rope_0",
+      "materials": {
+        "default": "ipvp_as_reader_emissive",
+        "ui": "ipvp_as_reader_cutout"
+      },
+      "textures": {
+        "stage": "textures/inpvp/aeronautics/guidebook/ponder/lit/stage_896baec1",
+        "lead_body": "textures/inpvp/aeronautics/guidebook/ponder/lit/planks_oak_fcc3d6eb",
+        "reel": "textures/inpvp/aeronautics/guidebook/ponder/lit/rope_reel_511d92ba",
+        "attacher": "textures/inpvp/aeronautics/guidebook/ponder/lit/rope_attacher_d666e5c0",
+        "preview": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_green_bb5dd0c8",
+        "cord0": "textures/inpvp/aeronautics/guidebook/ponder/lit/chained_rope_fabric_2517d4a8",
+        "ui": "textures/inpvp/aeronautics/guidebook/reader/ponder_ui/rope_0"
+      },
+      "geometry": {
+        "stage": "geometry.ipvp_as.ponder.rope.stage_reader",
+        "lead_body": "geometry.ipvp_as.ponder.rope.lead_body_reader",
+        "reel": "geometry.ipvp_as.ponder.rope.reel_reader",
+        "attacher": "geometry.ipvp_as.ponder.rope.attacher_reader",
+        "preview": "geometry.ipvp_as.ponder.rope.preview_reader",
+        "cord0": "geometry.ipvp_as.ponder.rope.cord0_reader",
+        "ui": "geometry.ipvp_as.reader.ponder_ui"
+      },
+      "animations": {
+        "common": "animation.ipvp_as.reader.ponder.rope.common.view0",
+        "rig": "animation.ipvp_as.reader.ponder.rope.rig.step0",
+        "lead_body": "animation.ipvp_as.reader.ponder.rope.lead_body.step0",
+        "reel": "animation.ipvp_as.reader.ponder.rope.reel.step0",
+        "attacher": "animation.ipvp_as.reader.ponder.rope.attacher.step0",
+        "preview": "animation.ipvp_as.reader.ponder.rope.preview.step0",
+        "cord0": "animation.ipvp_as.reader.ponder.rope.cord0.step0",
+        "ui": "animation.ipvp_as.reader.ponder_ui.rope.0",
+        "reader_pose": "animation.ipvp_as.reader.pose"
+      },
+      "scripts": {
+        "initialize": [
+          "v.reader_play_time = 0;",
+          "v.reader_finish_seen = 0;"
+        ],
+        "pre_animation": [
+          "v.reader_finish_now = q.property('ipvp_as:reader_finish') != v.reader_finish_seen;",
+          "v.reader_finish_seen = q.property('ipvp_as:reader_finish');",
+          "v.reader_play_time = v.reader_finish_now ? 4.999 : math.min(4.999, v.reader_play_time + (q.property('ipvp_as:reader_visible') && !q.property('ipvp_as:reader_paused') ? q.delta_time : 0));"
+        ],
+        "animate": [
+          "reader_pose",
+          "common",
+          "rig",
+          "lead_body",
+          "reel",
+          "attacher",
+          "preview",
+          "cord0",
+          "ui"
+        ],
+        "should_update_bones_and_effects_offscreen": true
+      },
+      "render_controllers": [
+        {
+          "controller.render.ipvp_as.reader.ponder_rope_0.stage": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_rope_0.lead_body": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_rope_0.reel": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_rope_0.attacher": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_rope_0.preview": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_rope_0.cord0": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_ui": "q.property('ipvp_as:reader_visible')"
+        }
+      ],
+      "enable_attachables": false
+    }
+  }
+}

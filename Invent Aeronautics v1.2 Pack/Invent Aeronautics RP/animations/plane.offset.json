@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.ipvp_as.plane.offset":{"loop":true,"bones":{"tilt":{"rotation":["-v.pitch",0,"v.roll"]},"body":{"scale":"q.property('ipvp_as:hide_body')?0:1"},"z0":{"rotation":[0,"v.yaw",0]}}}}}

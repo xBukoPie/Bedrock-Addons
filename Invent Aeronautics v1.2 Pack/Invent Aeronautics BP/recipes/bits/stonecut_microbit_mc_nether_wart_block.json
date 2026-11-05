@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_microbit_mc_nether_wart_block"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:nether_wart_block","count":1}],"unlock":[{"item":"minecraft:nether_wart_block"}],"result":{"item":"ipvp_as:microbit_178","count":64}}}

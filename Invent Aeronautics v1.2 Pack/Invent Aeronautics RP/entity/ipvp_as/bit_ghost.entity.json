@@ -1,0 +1,30 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "ipvp_as:bit_ghost",
+   "materials": {
+    "default": "entity_alphablend"
+   },
+   "textures": {
+    "place": "textures/inpvp/aeronautics/common/ghost/bit_ghost_place",
+    "carve": "textures/inpvp/aeronautics/common/ghost/bit_ghost_carve"
+   },
+   "geometry": {
+    "mini": "geometry.ipvp_as.z161",
+    "micro": "geometry.ipvp_as.z162"
+   },
+   "render_controllers": [
+    "controller.render.ipvp_as.bit_ghost"
+   ],
+   "animations": {
+    "attitude": "animation.ipvp_as.bit_ghost.attitude"
+   },
+   "scripts": {
+    "animate": [
+     "attitude"
+    ]
+   }
+  }
+ }
+}

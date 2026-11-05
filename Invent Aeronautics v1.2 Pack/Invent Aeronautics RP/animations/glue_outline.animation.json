@@ -1,0 +1,226 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.ipvp_as.glue_outline.shape": {
+   "loop": true,
+   "bones": {
+    "bar_x00": {
+     "position": [
+      0,
+      "-(8 * q.property('ipvp_as:size_y') + v.glue_bar / 2)",
+      "-(8 * q.property('ipvp_as:size_z') + v.glue_bar / 2)"
+     ],
+     "scale": [
+      "q.property('ipvp_as:size_x') + v.glue_bar / 8",
+      "v.glue_bar",
+      "v.glue_bar"
+     ]
+    },
+    "bar_x01": {
+     "position": [
+      0,
+      "-(8 * q.property('ipvp_as:size_y') + v.glue_bar / 2)",
+      "(8 * q.property('ipvp_as:size_z') + v.glue_bar / 2)"
+     ],
+     "scale": [
+      "q.property('ipvp_as:size_x') + v.glue_bar / 8",
+      "v.glue_bar",
+      "v.glue_bar"
+     ]
+    },
+    "bar_x10": {
+     "position": [
+      0,
+      "(8 * q.property('ipvp_as:size_y') + v.glue_bar / 2)",
+      "-(8 * q.property('ipvp_as:size_z') + v.glue_bar / 2)"
+     ],
+     "scale": [
+      "q.property('ipvp_as:size_x') + v.glue_bar / 8",
+      "v.glue_bar",
+      "v.glue_bar"
+     ]
+    },
+    "bar_x11": {
+     "position": [
+      0,
+      "(8 * q.property('ipvp_as:size_y') + v.glue_bar / 2)",
+      "(8 * q.property('ipvp_as:size_z') + v.glue_bar / 2)"
+     ],
+     "scale": [
+      "q.property('ipvp_as:size_x') + v.glue_bar / 8",
+      "v.glue_bar",
+      "v.glue_bar"
+     ]
+    },
+    "bar_y00": {
+     "position": [
+      "-(8 * q.property('ipvp_as:size_x') + v.glue_bar / 2)",
+      0,
+      "-(8 * q.property('ipvp_as:size_z') + v.glue_bar / 2)"
+     ],
+     "scale": [
+      "v.glue_bar",
+      "q.property('ipvp_as:size_y') + v.glue_bar / 8",
+      "v.glue_bar"
+     ]
+    },
+    "bar_y01": {
+     "position": [
+      "-(8 * q.property('ipvp_as:size_x') + v.glue_bar / 2)",
+      0,
+      "(8 * q.property('ipvp_as:size_z') + v.glue_bar / 2)"
+     ],
+     "scale": [
+      "v.glue_bar",
+      "q.property('ipvp_as:size_y') + v.glue_bar / 8",
+      "v.glue_bar"
+     ]
+    },
+    "bar_y10": {
+     "position": [
+      "(8 * q.property('ipvp_as:size_x') + v.glue_bar / 2)",
+      0,
+      "-(8 * q.property('ipvp_as:size_z') + v.glue_bar / 2)"
+     ],
+     "scale": [
+      "v.glue_bar",
+      "q.property('ipvp_as:size_y') + v.glue_bar / 8",
+      "v.glue_bar"
+     ]
+    },
+    "bar_y11": {
+     "position": [
+      "(8 * q.property('ipvp_as:size_x') + v.glue_bar / 2)",
+      0,
+      "(8 * q.property('ipvp_as:size_z') + v.glue_bar / 2)"
+     ],
+     "scale": [
+      "v.glue_bar",
+      "q.property('ipvp_as:size_y') + v.glue_bar / 8",
+      "v.glue_bar"
+     ]
+    },
+    "bar_z00": {
+     "position": [
+      "-(8 * q.property('ipvp_as:size_x') + v.glue_bar / 2)",
+      "-(8 * q.property('ipvp_as:size_y') + v.glue_bar / 2)",
+      0
+     ],
+     "scale": [
+      "v.glue_bar",
+      "v.glue_bar",
+      "q.property('ipvp_as:size_z') + v.glue_bar / 8"
+     ]
+    },
+    "bar_z01": {
+     "position": [
+      "-(8 * q.property('ipvp_as:size_x') + v.glue_bar / 2)",
+      "(8 * q.property('ipvp_as:size_y') + v.glue_bar / 2)",
+      0
+     ],
+     "scale": [
+      "v.glue_bar",
+      "v.glue_bar",
+      "q.property('ipvp_as:size_z') + v.glue_bar / 8"
+     ]
+    },
+    "bar_z10": {
+     "position": [
+      "(8 * q.property('ipvp_as:size_x') + v.glue_bar / 2)",
+      "-(8 * q.property('ipvp_as:size_y') + v.glue_bar / 2)",
+      0
+     ],
+     "scale": [
+      "v.glue_bar",
+      "v.glue_bar",
+      "q.property('ipvp_as:size_z') + v.glue_bar / 8"
+     ]
+    },
+    "bar_z11": {
+     "position": [
+      "(8 * q.property('ipvp_as:size_x') + v.glue_bar / 2)",
+      "(8 * q.property('ipvp_as:size_y') + v.glue_bar / 2)",
+      0
+     ],
+     "scale": [
+      "v.glue_bar",
+      "v.glue_bar",
+      "q.property('ipvp_as:size_z') + v.glue_bar / 8"
+     ]
+    },
+    "face_up": {
+     "position": [
+      0,
+      "(8 * q.property('ipvp_as:size_y') + 0.25)",
+      0
+     ],
+     "scale": [
+      "q.property('ipvp_as:size_x') * v.glue_fill",
+      "1",
+      "q.property('ipvp_as:size_z') * v.glue_fill"
+     ]
+    },
+    "face_down": {
+     "position": [
+      0,
+      "-(8 * q.property('ipvp_as:size_y') + 0.25)",
+      0
+     ],
+     "scale": [
+      "q.property('ipvp_as:size_x') * v.glue_fill",
+      "1",
+      "q.property('ipvp_as:size_z') * v.glue_fill"
+     ]
+    },
+    "face_south": {
+     "position": [
+      0,
+      0,
+      "(8 * q.property('ipvp_as:size_z') + 0.25)"
+     ],
+     "scale": [
+      "q.property('ipvp_as:size_x') * v.glue_fill",
+      "q.property('ipvp_as:size_y') * v.glue_fill",
+      "1"
+     ]
+    },
+    "face_north": {
+     "position": [
+      0,
+      0,
+      "-(8 * q.property('ipvp_as:size_z') + 0.25)"
+     ],
+     "scale": [
+      "q.property('ipvp_as:size_x') * v.glue_fill",
+      "q.property('ipvp_as:size_y') * v.glue_fill",
+      "1"
+     ]
+    },
+    "face_east": {
+     "position": [
+      "(8 * q.property('ipvp_as:size_x') + 0.25)",
+      0,
+      0
+     ],
+     "scale": [
+      "1",
+      "q.property('ipvp_as:size_y') * v.glue_fill",
+      "q.property('ipvp_as:size_z') * v.glue_fill"
+     ]
+    },
+    "face_west": {
+     "position": [
+      "-(8 * q.property('ipvp_as:size_x') + 0.25)",
+      0,
+      0
+     ],
+     "scale": [
+      "1",
+      "q.property('ipvp_as:size_y') * v.glue_fill",
+      "q.property('ipvp_as:size_z') * v.glue_fill"
+     ]
+    }
+   }
+  }
+ }
+}

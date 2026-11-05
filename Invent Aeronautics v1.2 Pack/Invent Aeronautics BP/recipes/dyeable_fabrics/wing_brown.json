@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:craft_wing_brown"},"tags":["crafting_table"],"ingredients":[{"item":"ipvp_as:wing"},{"item":"minecraft:brown_dye"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:wing_brown","count":1}}}

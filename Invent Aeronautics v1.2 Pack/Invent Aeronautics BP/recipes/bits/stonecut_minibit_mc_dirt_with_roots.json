@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_minibit_mc_dirt_with_roots"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:dirt_with_roots","count":1}],"unlock":[{"item":"minecraft:dirt_with_roots"}],"result":{"item":"ipvp_as:minibit_197","count":8}}}

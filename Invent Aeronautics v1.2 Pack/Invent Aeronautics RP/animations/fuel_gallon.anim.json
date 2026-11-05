@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.ipvp_as.fuel_gallon.first_person":{"loop":true,"bones":{"gallon":{"rotation":[74.19446,62.53501,-66.24704],"position":[-1.90996,-22.94086,-3.0934]}}},"animation.ipvp_as.fuel_gallon.third_person":{"loop":true,"bones":{"gallon":{"rotation":[12.5,0,0],"position":[0,-15.69157,-4.15195],"scale":0.7}}}}}

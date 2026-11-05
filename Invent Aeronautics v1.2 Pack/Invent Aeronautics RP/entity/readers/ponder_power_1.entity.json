@@ -1,0 +1,102 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ipvp_as:reader_ponder_power_1",
+      "materials": {
+        "default": "ipvp_as_reader_emissive",
+        "ui": "ipvp_as_reader_cutout"
+      },
+      "textures": {
+        "stage": "textures/inpvp/aeronautics/guidebook/ponder/lit/stage_896baec1",
+        "support": "textures/inpvp/aeronautics/guidebook/ponder/lit/planks_oak_fcc3d6eb",
+        "engine": "textures/inpvp/aeronautics/guidebook/ponder/lit/common_engine_ed72ffaa",
+        "output": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_white_44fc59bf",
+        "prop": "textures/inpvp/aeronautics/guidebook/ponder/lit/wooden_propeller_968b15ee",
+        "fuel": "textures/inpvp/aeronautics/guidebook/ponder/lit/fuel_gallon_db2ce1a3",
+        "dir_ring": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_gold_ae8a3995",
+        "glued": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_glue_7e5b152e",
+        "ui": "textures/inpvp/aeronautics/guidebook/reader/ponder_ui/power_1"
+      },
+      "geometry": {
+        "stage": "geometry.ipvp_as.ponder.power.stage_reader",
+        "support": "geometry.ipvp_as.ponder.power.support_reader",
+        "engine": "geometry.ipvp_as.ponder.power.engine_reader",
+        "output": "geometry.ipvp_as.ponder.power.output_reader",
+        "prop": "geometry.ipvp_as.ponder.power.prop_reader",
+        "fuel": "geometry.ipvp_as.ponder.power.fuel_reader",
+        "dir_ring": "geometry.ipvp_as.ponder.power.dir_ring_reader",
+        "glued": "geometry.ipvp_as.ponder.power.glued_reader",
+        "ui": "geometry.ipvp_as.reader.ponder_ui"
+      },
+      "animations": {
+        "common": "animation.ipvp_as.reader.ponder.power.common.view1",
+        "rig": "animation.ipvp_as.reader.ponder.power.rig.step1",
+        "support": "animation.ipvp_as.reader.ponder.power.support.step1",
+        "engine": "animation.ipvp_as.reader.ponder.power.engine.step1",
+        "output": "animation.ipvp_as.reader.ponder.power.output.step1",
+        "prop": "animation.ipvp_as.reader.ponder.power.prop.step1",
+        "fuel": "animation.ipvp_as.reader.ponder.power.fuel.step1",
+        "dir_ring": "animation.ipvp_as.reader.ponder.power.dir_ring.step1",
+        "glued": "animation.ipvp_as.reader.ponder.power.glued.step1",
+        "ui": "animation.ipvp_as.reader.ponder_ui.power.1",
+        "reader_pose": "animation.ipvp_as.reader.pose"
+      },
+      "scripts": {
+        "initialize": [
+          "v.reader_play_time = 0;",
+          "v.reader_finish_seen = 0;"
+        ],
+        "pre_animation": [
+          "v.reader_finish_now = q.property('ipvp_as:reader_finish') != v.reader_finish_seen;",
+          "v.reader_finish_seen = q.property('ipvp_as:reader_finish');",
+          "v.reader_play_time = v.reader_finish_now ? 4.999 : math.min(4.999, v.reader_play_time + (q.property('ipvp_as:reader_visible') && !q.property('ipvp_as:reader_paused') ? q.delta_time : 0));"
+        ],
+        "animate": [
+          "reader_pose",
+          "common",
+          "rig",
+          "support",
+          "engine",
+          "output",
+          "prop",
+          "fuel",
+          "dir_ring",
+          "glued",
+          "ui"
+        ],
+        "should_update_bones_and_effects_offscreen": true
+      },
+      "render_controllers": [
+        {
+          "controller.render.ipvp_as.reader.ponder_power_1.stage": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_power_1.support": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_power_1.engine": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_power_1.output": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_power_1.prop": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_power_1.fuel": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_power_1.dir_ring": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_power_1.glued": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_ui": "q.property('ipvp_as:reader_visible')"
+        }
+      ],
+      "enable_attachables": false
+    }
+  }
+}

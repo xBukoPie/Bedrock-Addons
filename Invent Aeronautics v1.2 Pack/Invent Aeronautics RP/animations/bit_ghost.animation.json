@@ -1,0 +1,24 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.ipvp_as.bit_ghost.attitude": {
+   "loop": true,
+   "bones": {
+    "z0": {
+     "rotation": [
+      0,
+      "q.property('ipvp_as:rot_y')",
+      0
+     ]
+    },
+    "tilt": {
+     "rotation": [
+      "-q.property('ipvp_as:pitch')",
+      0,
+      "q.property('ipvp_as:roll')"
+     ]
+    }
+   }
+  }
+ }
+}

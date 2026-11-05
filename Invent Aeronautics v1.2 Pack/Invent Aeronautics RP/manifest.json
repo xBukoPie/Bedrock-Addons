@@ -1,0 +1,61 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "authors": [
+      "InPvP"
+    ],
+    "product_type": "addon"
+  },
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "7e1c14b5-5e60-4bcc-91aa-eb67c86aff02",
+    "pack_scope": "world",
+    "version": [
+      1,
+      2,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      40
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "337c3ada-0d6a-465b-9e3b-e2ba553b7eb9",
+      "version": [
+        1,
+        2,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "899c9c73-f66c-4b43-b292-27535154c9ad",
+      "version": [
+        1,
+        2,
+        0
+      ]
+    }
+  ],
+  "capabilities": [
+    "pbr"
+  ],
+  "subpacks": [
+    {
+      "folder_name": "extended",
+      "name": "32x",
+      "memory_tier": 2
+    },
+    {
+      "folder_name": "standard",
+      "name": "16x",
+      "memory_tier": 2
+    }
+  ]
+}

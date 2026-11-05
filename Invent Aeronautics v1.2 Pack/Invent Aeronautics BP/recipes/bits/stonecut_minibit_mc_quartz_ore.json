@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_minibit_mc_quartz_ore"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:quartz_ore","count":1}],"unlock":[{"item":"minecraft:quartz_ore"}],"result":{"item":"ipvp_as:minibit_145","count":8}}}

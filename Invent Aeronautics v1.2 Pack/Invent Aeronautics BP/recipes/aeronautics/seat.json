@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:craft_seat"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:leather"},{"item":"minecraft:oak_planks"},{"item":"ipvp_as:glue"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:seat","count":1}}}

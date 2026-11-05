@@ -1,0 +1,1 @@
+{"format_version":"1.21.100","minecraft:item":{"description":{"identifier":"ipvp_as:raw_bauxite","menu_category":{"category":"items"}},"components":{"minecraft:icon":"ipvp_as:raw_bauxite","minecraft:display_name":{"value":"item.ipvp_as:raw_bauxite.name"},"minecraft:max_stack_size":64}}}

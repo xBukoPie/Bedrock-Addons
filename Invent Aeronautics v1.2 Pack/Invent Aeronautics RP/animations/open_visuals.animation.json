@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.ipvp_as.chest_lid":{"loop":true,"bones":{"chest_lid":{"rotation":["-90 * (1 - math.pow(1 - (v.chest_lid ?? 0), 2))",0,0]}}}}}

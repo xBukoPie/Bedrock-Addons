@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:craft_spare_wheel"},"tags":["crafting_table"],"ingredients":[{"item":"ipvp_as:tire"},{"item":"minecraft:iron_ingot"},{"item":"ipvp_as:aluminium_sheet"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:spare_wheel","count":1}}}

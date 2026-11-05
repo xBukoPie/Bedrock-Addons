@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_microbit_mc_redstone_ore"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:redstone_ore","count":1}],"unlock":[{"item":"minecraft:redstone_ore"}],"result":{"item":"ipvp_as:microbit_133","count":64}}}

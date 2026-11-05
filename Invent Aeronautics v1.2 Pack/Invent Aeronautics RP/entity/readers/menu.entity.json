@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "materials": {
+        "default": "ipvp_as_reader_cutout"
+      },
+      "geometry": {
+        "cursor": "geometry.ipvp_as.reader.cursor"
+      },
+      "textures": {
+        "cursor": "textures/inpvp/aeronautics/guidebook/reader/cursor"
+      },
+      "render_controllers": [
+        {
+          "controller.render.ipvp_as.reader.controls.cursor": "0"
+        }
+      ],
+      "identifier": "ipvp_as:reader_menu",
+      "animations": {
+        "reader_pose": "animation.ipvp_as.reader.pose"
+      },
+      "scripts": {
+        "animate": [
+          "reader_pose"
+        ],
+        "should_update_bones_and_effects_offscreen": true
+      },
+      "enable_attachables": false
+    }
+  }
+}

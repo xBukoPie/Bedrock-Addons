@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"ipvp_as:craft_gearbox"},"tags":["crafting_table"],"pattern":["121","232","121"],"key":{"1":{"tag":"minecraft:planks"},"2":{"item":"ipvp_as:bauxite_ingot"},"3":{"item":"ipvp_as:aluminum_gear"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:gearbox","count":1}}}

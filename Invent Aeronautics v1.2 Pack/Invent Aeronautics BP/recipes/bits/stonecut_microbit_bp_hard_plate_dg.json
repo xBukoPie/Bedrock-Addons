@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_microbit_bp_hard_plate_dg"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"ipvp_as:hard_plate_dg","count":1}],"unlock":[{"item":"ipvp_as:hard_plate_dg"}],"result":{"item":"ipvp_as:microbit_363","count":64}}}

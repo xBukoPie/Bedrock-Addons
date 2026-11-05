@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"ipvp_as:schematic"},"tags":["crafting_table"],"pattern":[" P ","PIP"," P "],"key":{"P":{"item":"minecraft:paper"},"I":{"item":"ipvp_as:aluminium_sheet"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:schematic","count":1}}}

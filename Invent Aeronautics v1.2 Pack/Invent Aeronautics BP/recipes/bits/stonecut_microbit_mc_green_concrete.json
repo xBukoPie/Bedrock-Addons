@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_microbit_mc_green_concrete"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:green_concrete","count":1}],"unlock":[{"item":"minecraft:green_concrete"}],"result":{"item":"ipvp_as:microbit_50","count":64}}}

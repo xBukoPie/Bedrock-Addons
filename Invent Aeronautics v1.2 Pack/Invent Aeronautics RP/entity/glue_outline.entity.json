@@ -1,0 +1,38 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "ipvp_as:glue_outline",
+   "materials": {
+    "default": "entity_alphablend"
+   },
+   "textures": {
+    "default": "textures/inpvp/aeronautics/glue_outline"
+   },
+   "geometry": {
+    "default": "geometry.ipvp_as.glue_outline"
+   },
+   "animations": {
+    "shape": "animation.ipvp_as.glue_outline.shape"
+   },
+   "scripts": {
+    "should_update_bones_and_effects_offscreen": true,
+    "initialize": [
+     "v.glue_weight = 1;"
+    ],
+    "pre_animation": [
+     "v.glue_goal = q.property('ipvp_as:outline_bold') ? 1 : 0;",
+     "v.glue_weight = math.clamp(v.glue_weight + math.clamp(v.glue_goal - v.glue_weight, -q.delta_time * 4, q.delta_time * 4), 0, 1);",
+     "v.glue_bar = 0.75 + 0.75 * v.glue_weight;",
+     "v.glue_fill = q.property('ipvp_as:outline_fill') ? 1 : 0;"
+    ],
+    "animate": [
+     "shape"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.ipvp_as.glue_outline"
+   ]
+  }
+ }
+}

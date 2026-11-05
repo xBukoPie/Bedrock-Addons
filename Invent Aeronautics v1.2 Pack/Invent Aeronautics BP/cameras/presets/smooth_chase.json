@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:camera_preset":{"identifier":"ipvp_as:smooth_chase","inherit_from":"minecraft:free","listener":"player","player_effects":true}}

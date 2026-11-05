@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:camera_preset":{"identifier":"ipvp_as:plane_view_2x","inherit_from":"minecraft:follow_orbit","listener":"player","player_effects":true,"control_scheme":"locked_player_relative_strafe","entity_offset":[0,0.75,0],"radius":8}}

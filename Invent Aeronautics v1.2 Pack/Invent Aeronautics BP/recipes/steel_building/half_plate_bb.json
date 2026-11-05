@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:craft_half_plate_bb"},"tags":["crafting_table"],"ingredients":[{"item":"ipvp_as:half_plate"},{"item":"minecraft:black_dye"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:half_plate_bb","count":1}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_microbit_mc_packed_mud"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:packed_mud","count":1}],"unlock":[{"item":"minecraft:packed_mud"}],"result":{"item":"ipvp_as:microbit_187","count":64}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.ipvp_as.rescue_shared_backpack":{"geometry":"Geometry.backpack","materials":[{"*":"Material.default"}],"textures":["Texture.backpack"]}}}

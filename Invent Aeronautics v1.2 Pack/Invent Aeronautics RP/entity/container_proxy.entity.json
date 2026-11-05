@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"ipvp_as:container_proxy","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/inpvp/aeronautics/entity/movable_block"},"geometry":{"default":"geometry.ipvp_as.z1dj"},"render_controllers":["controller.render.default"]}}}

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ipvp_as:block_outline",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/inpvp/aeronautics/outline_black"
+      },
+      "geometry": {
+        "default": "geometry.ipvp_as.block_outline"
+      },
+      "scripts": {
+        "should_update_bones_and_effects_offscreen": true,
+        "pre_animation": [
+          "v.show = q.property('ipvp_as:visible') && (q.property('ipvp_as:eye_dist') <= 0 || math.abs(q.distance_from_camera - q.property('ipvp_as:eye_dist')) < 0.6);"
+        ],
+        "animate": [
+          "frame"
+        ]
+      },
+      "animations": {
+        "frame": "animation.ipvp_as.block_outline"
+      },
+      "render_controllers": [
+        "controller.render.ipvp_as.block_outline"
+      ]
+    }
+  }
+}

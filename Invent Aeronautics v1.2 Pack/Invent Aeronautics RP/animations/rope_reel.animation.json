@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.ipvp_as.rope_reel":{"loop":true,"bones":{"reel_lever":{"rotation":["v.reel_phase",0,0]},"z1e":{"rotation":["math.mod(math.floor(q.property('ipvp_as:conn')/128),4)==1?-90:math.mod(math.floor(q.property('ipvp_as:conn')/128),4)==2?90:0",0,0]}}}}}

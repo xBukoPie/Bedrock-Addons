@@ -1,0 +1,62 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ipvp_as.physics_gadget.first": {
+      "loop": true,
+      "bones": {
+        "gadget_grip": {
+          "rotation": [
+            128.5512,
+            326.6516,
+            -240.0395
+          ],
+          "position": [
+            -1.1406002126,
+            -1.8820565362,
+            1.611339213
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "animation.ipvp_as.physics_gadget.third": {
+      "loop": true,
+      "bones": {
+        "gadget_grip": {
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "position": [
+            0,
+            -2,
+            -1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "animation.ipvp_as.physics_gadget.spin": {
+      "loop": true,
+      "bones": {
+        "rotator": {
+          "rotation": [
+            0,
+            0,
+            "q.anim_time * 360"
+          ]
+        }
+      },
+      "animation_length": 1
+    }
+  }
+}

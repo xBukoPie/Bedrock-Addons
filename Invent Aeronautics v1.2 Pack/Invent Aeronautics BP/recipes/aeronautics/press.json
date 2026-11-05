@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:craft_press"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:iron_block"},{"item":"minecraft:piston"},{"item":"minecraft:redstone"},{"item":"ipvp_as:bauxite_ingot"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:press","count":1}}}

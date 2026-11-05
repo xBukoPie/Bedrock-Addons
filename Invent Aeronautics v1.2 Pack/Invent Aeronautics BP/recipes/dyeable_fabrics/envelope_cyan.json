@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:craft_envelope_cyan"},"tags":["crafting_table"],"ingredients":[{"item":"ipvp_as:envelope"},{"item":"minecraft:cyan_dye"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:envelope_cyan","count":1}}}

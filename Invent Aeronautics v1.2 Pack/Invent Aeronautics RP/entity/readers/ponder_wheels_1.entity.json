@@ -1,0 +1,123 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ipvp_as:reader_ponder_wheels_1",
+      "materials": {
+        "default": "ipvp_as_reader_emissive",
+        "ui": "ipvp_as_reader_cutout"
+      },
+      "textures": {
+        "stage": "textures/inpvp/aeronautics/guidebook/ponder/lit/stage_896baec1",
+        "engine": "textures/inpvp/aeronautics/guidebook/ponder/lit/common_engine_ed72ffaa",
+        "frame": "textures/inpvp/aeronautics/guidebook/ponder/lit/planks_oak_fcc3d6eb",
+        "gear0": "textures/inpvp/aeronautics/guidebook/ponder/lit/gearbox_63caeb78",
+        "gear2": "textures/inpvp/aeronautics/guidebook/ponder/lit/gearbox_63caeb78",
+        "eng_out": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_white_44fc59bf",
+        "mount_af": "textures/inpvp/aeronautics/guidebook/ponder/lit/wheel_mount_c254c5b9",
+        "tire_af": "textures/inpvp/aeronautics/guidebook/ponder/lit/tire_de7f20a2",
+        "tire_bf": "textures/inpvp/aeronautics/guidebook/ponder/lit/tire_de7f20a2",
+        "p0": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_gold_ae8a3995",
+        "p4": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_gold_ae8a3995",
+        "ui": "textures/inpvp/aeronautics/guidebook/reader/ponder_ui/wheels_1"
+      },
+      "geometry": {
+        "stage": "geometry.ipvp_as.ponder.wheels.stage_reader",
+        "engine": "geometry.ipvp_as.ponder.wheels.engine_reader",
+        "frame": "geometry.ipvp_as.ponder.wheels.frame_reader",
+        "gear0": "geometry.ipvp_as.ponder.wheels.gear0_reader",
+        "gear2": "geometry.ipvp_as.ponder.wheels.gear2_reader",
+        "eng_out": "geometry.ipvp_as.ponder.wheels.eng_out_reader",
+        "mount_af": "geometry.ipvp_as.ponder.wheels.mount_af_reader",
+        "tire_af": "geometry.ipvp_as.ponder.wheels.tire_af_reader",
+        "tire_bf": "geometry.ipvp_as.ponder.wheels.tire_bf_reader",
+        "p0": "geometry.ipvp_as.ponder.wheels.p0_reader",
+        "p4": "geometry.ipvp_as.ponder.wheels.p4_reader",
+        "ui": "geometry.ipvp_as.reader.ponder_ui"
+      },
+      "animations": {
+        "common": "animation.ipvp_as.reader.ponder.wheels.common.view1",
+        "rig": "animation.ipvp_as.reader.ponder.wheels.rig.step1",
+        "engine": "animation.ipvp_as.reader.ponder.wheels.engine.step1",
+        "frame": "animation.ipvp_as.reader.ponder.wheels.frame.step1",
+        "gear0": "animation.ipvp_as.reader.ponder.wheels.gear0.step1",
+        "gear2": "animation.ipvp_as.reader.ponder.wheels.gear2.step1",
+        "eng_out": "animation.ipvp_as.reader.ponder.wheels.eng_out.step1",
+        "mount_af": "animation.ipvp_as.reader.ponder.wheels.mount_af.step1",
+        "tire_af": "animation.ipvp_as.reader.ponder.wheels.tire_af.step1",
+        "tire_bf": "animation.ipvp_as.reader.ponder.wheels.tire_bf.step1",
+        "p0": "animation.ipvp_as.reader.ponder.wheels.p0.step1",
+        "p4": "animation.ipvp_as.reader.ponder.wheels.p4.step1",
+        "ui": "animation.ipvp_as.reader.ponder_ui.wheels.1",
+        "reader_pose": "animation.ipvp_as.reader.pose"
+      },
+      "scripts": {
+        "initialize": [
+          "v.reader_play_time = 0;",
+          "v.reader_finish_seen = 0;"
+        ],
+        "pre_animation": [
+          "v.reader_finish_now = q.property('ipvp_as:reader_finish') != v.reader_finish_seen;",
+          "v.reader_finish_seen = q.property('ipvp_as:reader_finish');",
+          "v.reader_play_time = v.reader_finish_now ? 4.999 : math.min(4.999, v.reader_play_time + (q.property('ipvp_as:reader_visible') && !q.property('ipvp_as:reader_paused') ? q.delta_time : 0));"
+        ],
+        "animate": [
+          "reader_pose",
+          "common",
+          "rig",
+          "engine",
+          "frame",
+          "gear0",
+          "gear2",
+          "eng_out",
+          "mount_af",
+          "tire_af",
+          "tire_bf",
+          "p0",
+          "p4",
+          "ui"
+        ],
+        "should_update_bones_and_effects_offscreen": true
+      },
+      "render_controllers": [
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.stage": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.engine": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.frame": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.gear0": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.gear2": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.eng_out": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.mount_af": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.tire_af": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.tire_bf": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.p0": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_wheels_1.p4": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_ui": "q.property('ipvp_as:reader_visible')"
+        }
+      ],
+      "enable_attachables": false
+    }
+  }
+}

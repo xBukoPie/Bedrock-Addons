@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_microbit_mc_chiseled_resin_bricks"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:chiseled_resin_bricks","count":1}],"unlock":[{"item":"minecraft:chiseled_resin_bricks"}],"result":{"item":"ipvp_as:microbit_194","count":64}}}

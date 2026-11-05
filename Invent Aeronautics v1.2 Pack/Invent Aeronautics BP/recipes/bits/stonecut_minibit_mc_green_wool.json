@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_minibit_mc_green_wool"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:green_wool","count":1}],"unlock":[{"item":"minecraft:green_wool"}],"result":{"item":"ipvp_as:minibit_71","count":8}}}

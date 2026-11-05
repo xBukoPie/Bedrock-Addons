@@ -1,0 +1,1 @@
+{"pools":[{"rolls":1,"entries":[{"type":"item","name":"ipvp_as:light_steel_block_r_slab","weight":1,"functions":[]}]},{"rolls":1,"conditions":[{"condition":"block_state_property","block":"ipvp_as:light_steel_block_r_slab","properties":{"ipvp_as:double":true}}],"entries":[{"type":"item","name":"ipvp_as:light_steel_block_r_slab","weight":1,"functions":[]}]}]}

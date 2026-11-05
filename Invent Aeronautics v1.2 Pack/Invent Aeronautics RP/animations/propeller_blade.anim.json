@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.ipvp_as.propeller_blade.first_person":{"loop":true,"bones":{"blade":{"rotation":[74.19446,62.53501,-66.24704],"position":[-1.90996,5.05914,-3.0934],"scale":0.575}}},"animation.ipvp_as.propeller_blade.third_person":{"loop":true,"bones":{"blade":{"rotation":[12.5,0,0],"position":[0,-6.69157,-2.55195],"scale":0.7}}}}}

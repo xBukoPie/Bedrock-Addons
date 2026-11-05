@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_minibit_mc_lapis_block"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:lapis_block","count":1}],"unlock":[{"item":"minecraft:lapis_block"}],"result":{"item":"ipvp_as:minibit_149","count":8}}}

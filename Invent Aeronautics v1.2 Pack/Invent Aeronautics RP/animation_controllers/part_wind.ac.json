@@ -1,0 +1,17 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.ipvp_as.part_wind": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [{"on": "(q.property('ipvp_as:geo') == 54 || q.property('ipvp_as:geo') == 55) && q.life_time < v.wind_until"}]
+        },
+        "on": {
+          "particle_effects": [{"effect": "propeller_air", "locator": "wind_jet"}],
+          "transitions": [{"off": "q.life_time >= v.wind_until || (q.property('ipvp_as:geo') != 54 && q.property('ipvp_as:geo') != 55)"}]
+        }
+      }
+    }
+  }
+}

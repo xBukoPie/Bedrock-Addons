@@ -1,0 +1,17 @@
+{
+  "format_version":"1.20.10",
+  "minecraft:recipe_shaped":{
+    "description":{"identifier":"ipvp_as:physics_gadget"},
+    "tags":["crafting_table"],
+    "unlock":[{"item":"ipvp_as:bauxite_ingot"}],
+    "pattern":["CBC"," RG"," I "],
+    "key":{
+      "C":{"item":"minecraft:copper_ingot"},
+      "B":{"item":"ipvp_as:bauxite_ingot"},
+      "R":{"item":"minecraft:redstone"},
+      "G":{"item":"ipvp_as:aluminum_gear"},
+      "I":{"item":"minecraft:iron_ingot"}
+    },
+    "result":{"item":"ipvp_as:physics_gadget","count":1}
+  }
+}

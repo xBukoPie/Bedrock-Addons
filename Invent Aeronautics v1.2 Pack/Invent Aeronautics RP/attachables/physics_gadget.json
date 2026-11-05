@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "ipvp_as:physics_gadget",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "off": "textures/inpvp/aeronautics/items/physics_gadget_off",
+        "on": "textures/inpvp/aeronautics/items/physics_gadget_on"
+      },
+      "geometry": {
+        "default": "geometry.ipvp_as.physics_gadget"
+      },
+      "animations": {
+        "first": "animation.ipvp_as.physics_gadget.first",
+        "third": "animation.ipvp_as.physics_gadget.third",
+        "spin": "animation.ipvp_as.physics_gadget.spin"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first": "c.is_first_person"
+          },
+          {
+            "third": "!c.is_first_person"
+          },
+          {
+            "spin": "q.is_using_item"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.ipvp_as.physics_gadget"
+      ]
+    }
+  }
+}

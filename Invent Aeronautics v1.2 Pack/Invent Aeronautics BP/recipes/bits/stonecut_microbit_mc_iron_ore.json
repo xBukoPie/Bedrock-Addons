@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_microbit_mc_iron_ore"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:iron_ore","count":1}],"unlock":[{"item":"minecraft:iron_ore"}],"result":{"item":"ipvp_as:microbit_130","count":64}}}

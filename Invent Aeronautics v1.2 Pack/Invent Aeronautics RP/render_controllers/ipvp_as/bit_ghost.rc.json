@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","render_controllers":{"controller.render.ipvp_as.bit_ghost":{"arrays":{"geometries":{"Array.geos":["Geometry.mini","Geometry.micro"]},"textures":{"Array.tints":["Texture.place","Texture.carve"]}},"geometry":"Array.geos[q.property('ipvp_as:geo')]","materials":[{"*":"Material.default"}],"textures":["Array.tints[q.property('ipvp_as:mode')]"]}}}

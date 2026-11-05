@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","animation_controllers":{"controller.animation.ipvp_as.reader.guide":{"initial_state":"opening","states":{"opening":{"on_entry":["v.open_elapsed = 0;"],"animations":["a.open"],"transitions":[{"idle":"v.open_elapsed >= 0.4"}]},"idle":{"on_entry":["v.book_ready = 1;"]}}}}}

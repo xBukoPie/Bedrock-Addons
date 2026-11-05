@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_microbit_mc_hardened_clay"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:hardened_clay","count":1}],"unlock":[{"item":"minecraft:hardened_clay"}],"result":{"item":"ipvp_as:microbit_90","count":64}}}

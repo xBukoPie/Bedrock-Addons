@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:stonecut_minibit_mc_bamboo_planks"},"tags":["stonecutter"],"priority":0,"ingredients":[{"item":"minecraft:bamboo_planks","count":1}],"unlock":[{"item":"minecraft:bamboo_planks"}],"result":{"item":"ipvp_as:minibit_183","count":8}}}

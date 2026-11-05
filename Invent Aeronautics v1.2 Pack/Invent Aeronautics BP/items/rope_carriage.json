@@ -1,0 +1,1 @@
+{"format_version":"1.21.130","minecraft:item":{"description":{"identifier":"ipvp_as:rope_carriage","menu_category":{"category":"items"}},"components":{"minecraft:display_name":{"value":"item.ipvp_as:rope_carriage.name"},"minecraft:max_stack_size":16,"minecraft:block_placer":{"block":"ipvp_as:rope_carriage_item_visual"},"ipvp_as:rope_carriage_tool":{}}}}

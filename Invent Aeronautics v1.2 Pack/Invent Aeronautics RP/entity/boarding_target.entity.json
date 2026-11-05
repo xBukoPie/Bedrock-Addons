@@ -1,0 +1,2 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"ipvp_as:boarding_target","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/inpvp/aeronautics/common/invisible"},"geometry":{"default":"geometry.ipvp_as.boarding_empty"},"spawn_egg": { "base_color": "#3b3b3b", "overlay_color": "#a0a0a0" },
+      "render_controllers":[{"controller.render.default":"0"}]}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"ipvp_as:stopped_collision","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/inpvp/aeronautics/common/invisible"},"geometry":{"default":"geometry.ipvp_as.z1dk"},"render_controllers":["controller.render.default"]}}}

@@ -1,0 +1,109 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ipvp_as:reader_ponder_airship_0",
+      "materials": {
+        "default": "ipvp_as_reader_emissive",
+        "ui": "ipvp_as_reader_cutout"
+      },
+      "textures": {
+        "stage": "textures/inpvp/aeronautics/guidebook/ponder/lit/stage_896baec1",
+        "gondola": "textures/inpvp/aeronautics/guidebook/ponder/lit/planks_oak_fcc3d6eb",
+        "wall0_2": "textures/inpvp/aeronautics/guidebook/ponder/lit/envelope_eff62904",
+        "open": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_white_44fc59bf",
+        "burner": "textures/inpvp/aeronautics/guidebook/ponder/lit/hot_air_burner_0811aabc",
+        "lever_base": "textures/inpvp/aeronautics/guidebook/ponder/lit/cobblestone_7fd976ce",
+        "lever": "textures/inpvp/aeronautics/guidebook/ponder/lit/lever_e134b42b",
+        "fire": "textures/inpvp/aeronautics/guidebook/ponder/lit/flame_960fd602",
+        "glued": "textures/inpvp/aeronautics/guidebook/ponder/lit/outline_glue_7e5b152e",
+        "ui": "textures/inpvp/aeronautics/guidebook/reader/ponder_ui/airship_0"
+      },
+      "geometry": {
+        "stage": "geometry.ipvp_as.ponder.airship.stage_reader",
+        "gondola": "geometry.ipvp_as.ponder.airship.gondola_reader",
+        "wall0_2": "geometry.ipvp_as.ponder.airship.wall0_2_reader",
+        "open": "geometry.ipvp_as.ponder.airship.open_reader",
+        "burner": "geometry.ipvp_as.ponder.airship.burner_reader",
+        "lever_base": "geometry.ipvp_as.ponder.airship.lever_base_reader",
+        "lever": "geometry.ipvp_as.ponder.airship.lever_reader",
+        "fire": "geometry.ipvp_as.ponder.airship.fire_reader",
+        "glued": "geometry.ipvp_as.ponder.airship.glued_reader",
+        "ui": "geometry.ipvp_as.reader.ponder_ui"
+      },
+      "animations": {
+        "common": "animation.ipvp_as.reader.ponder.airship.common.view0",
+        "rig": "animation.ipvp_as.reader.ponder.airship.rig.step0",
+        "gondola": "animation.ipvp_as.reader.ponder.airship.gondola.step0",
+        "wall0_2": "animation.ipvp_as.reader.ponder.airship.wall0_2.step0",
+        "open": "animation.ipvp_as.reader.ponder.airship.open.step0",
+        "burner": "animation.ipvp_as.reader.ponder.airship.burner.step0",
+        "lever_base": "animation.ipvp_as.reader.ponder.airship.lever_base.step0",
+        "lever": "animation.ipvp_as.reader.ponder.airship.lever.step0",
+        "fire": "animation.ipvp_as.reader.ponder.airship.fire.step0",
+        "glued": "animation.ipvp_as.reader.ponder.airship.glued.step0",
+        "ui": "animation.ipvp_as.reader.ponder_ui.airship.0",
+        "reader_pose": "animation.ipvp_as.reader.pose"
+      },
+      "scripts": {
+        "initialize": [
+          "v.reader_play_time = 0;",
+          "v.reader_finish_seen = 0;"
+        ],
+        "pre_animation": [
+          "v.reader_finish_now = q.property('ipvp_as:reader_finish') != v.reader_finish_seen;",
+          "v.reader_finish_seen = q.property('ipvp_as:reader_finish');",
+          "v.reader_play_time = v.reader_finish_now ? 4.999 : math.min(4.999, v.reader_play_time + (q.property('ipvp_as:reader_visible') && !q.property('ipvp_as:reader_paused') ? q.delta_time : 0));"
+        ],
+        "animate": [
+          "reader_pose",
+          "common",
+          "rig",
+          "gondola",
+          "wall0_2",
+          "open",
+          "burner",
+          "lever_base",
+          "lever",
+          "fire",
+          "glued",
+          "ui"
+        ],
+        "should_update_bones_and_effects_offscreen": true
+      },
+      "render_controllers": [
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.stage": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.gondola": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.wall0_2": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.open": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.burner": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.lever_base": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.lever": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.fire": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_airship_0.glued": "q.property('ipvp_as:reader_visible')"
+        },
+        {
+          "controller.render.ipvp_as.reader.ponder_ui": "q.property('ipvp_as:reader_visible')"
+        }
+      ],
+      "enable_attachables": false
+    }
+  }
+}

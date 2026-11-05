@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"ipvp_as:craft_guided_tnt"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:tnt"},{"item":"minecraft:compass"},{"item":"minecraft:redstone"},{"item":"ipvp_as:aluminium_sheet"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"ipvp_as:guided_tnt","count":1}}}
