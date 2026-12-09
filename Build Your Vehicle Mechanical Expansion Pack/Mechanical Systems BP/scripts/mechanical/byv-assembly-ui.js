@@ -1,5 +1,5 @@
 import { CustomForm, ObservableBoolean } from "@minecraft/server-ui";
-import { createAssemblyEntityStore } from "./assembly-component-store.js";
+import { createAssemblyEntityStore, componentKey } from "./assembly-component-store.js";
 import {
   findBYVBatchEntities,
   readBYVBatchEntity
