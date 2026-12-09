@@ -1,6 +1,7 @@
 import { ConnectionGraph } from "./connection-graph.js";
 import { createPlacedComponentRecord } from "./placed-component-store.js";
 import { evaluateAssemblyReadiness } from "./assembly-readiness.js";
+import { ensureComponentIdentity, readComponentIdentity } from "./component-identity.js";
 
 const FORWARD_NEIGHBORS = Object.freeze([
   Object.freeze({x:1,y:0,z:0,face:"east",opposite:"west"}),
@@ -26,14 +27,14 @@ export function rotatePortFace(face,facing) {
   if(turns<0||index<0)return face;
   return order[(index+turns)%4];
 }
-export function createPlacedComponentBlockComponent(typeId,registry,store,openSettings) {
+export function createPlacedComponentBlockComponent(typeId,registry,store,configStore,openSettings) {
   return {
     onPlace(event) {
-      try {store.upsert(createPlacedComponentRecord(typeId,event.dimension.id,event.block.location,readPlacedFacing(event)));}
+      try {\n        const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location,readPlacedFacing(event));\n        const configId=ensureComponentIdentity(event.block,configStore,store.getConfig(record.instanceId));\n        store.upsert(record);\n        event.block.__mechanicalConfigId=configId;\n      }
       catch(error){console.warn(`[Mechanical Systems] Could not register placed component: ${error.message}`);}
     },
     onBreak(event) {
-      try {store.remove(createPlacedComponentRecord(typeId,event.dimension.id,event.block.location).instanceId);}
+      try {\n        const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location);\n        const configId=readComponentIdentity(event.block.permutation);\n        store.remove(record.instanceId);\n        if(configId)configStore.remove(configId);\n      }
       catch(error){console.warn(`[Mechanical Systems] Could not remove placed component: ${error.message}`);}
     },
     onPlayerInteract(event) {
