@@ -1,25 +1,46 @@
 import { CustomForm, ObservableBoolean } from "@minecraft/server-ui";
 import { createAssemblyEntityStore, componentKey } from "./assembly-component-store.js";
 import { readComponentIdentityFromStates } from "./component-identity.js";
-import {
-  findBYVBatchEntities,
-  readBYVBatchEntity
-} from "./byv-compatibility.js";
+import { findBYVAssemblyEntities, readBYVBatchEntity, readBYVIndividualBlockEntity } from "./byv-compatibility.js";
 
 /**
- * Opens the expansion-component picker for an interacted BYV vehicle/seat.
- * Returns false when the target does not contain any registered expansion parts.
+ * Opens the expansion-component picker for an interacted BYV vehicle, seat,
+ * batch entity, or individual movable-block entity.
  */
 export function openBYVAssemblyComponentPicker(player, target, registry, configStore, openSettings) {
   const entries = [];
-  for (const entity of findBYVBatchEntities(target)) {
-    for (const cell of readBYVBatchEntity(entity)) {
-      if (!registry.has(cell.typeId)) continue;
-      const definition = registry.get(cell.typeId);
-      const configId = readComponentIdentityFromStates(cell.localStates);
-      entries.push({ entity, cell, definition, configId: configId && configStore.has(configId) ? configId : 0 });
+  for (const entity of findBYVAssemblyEntities(target)) {
+    if (entity.typeId === "rc_bv:block_batch") {
+      for (const cell of readBYVBatchEntity(entity)) {
+        if (!registry.has(cell.typeId)) continue;
+        const definition = registry.get(cell.typeId);
+        const configId = readComponentIdentityFromStates(cell.localStates);
+        entries.push({
+          entity, cell, definition,
+          configId: configId && configStore.has(configId) ? configId : 0,
+          instanceId: componentKey(cell),
+          label: `${definition.displayName} §8(slot ${cell.slot + 1}, ${cell.x}, ${cell.y}, ${cell.z})`,
+          localPosition: { x: cell.x, y: cell.y, z: cell.z },
+          slot: cell.slot
+        });
+      }
+      continue;
     }
+
+    const part = readBYVIndividualBlockEntity(entity);
+    if (!part || !registry.has(part.typeId)) continue;
+    const definition = registry.get(part.typeId);
+    const configId = readComponentIdentityFromStates(part.localStates);
+    entries.push({
+      entity, cell: null, definition,
+      configId: configId && configStore.has(configId) ? configId : 0,
+      instanceId: `${part.typeId}|entity:${entity.id}`,
+      label: `${definition.displayName} §8(individual BYV block)`,
+      localPosition: null,
+      slot: null
+    });
   }
+
   if (!entries.length) return false;
 
   try {
@@ -33,22 +54,25 @@ export function openBYVAssemblyComponentPicker(player, target, registry, configS
     form.spacer(section);
 
     for (const entry of entries) {
-      const { entity, cell, definition } = entry;
-      const instanceId = componentKey(cell);
+      const { entity, definition } = entry;
       const record = {
-        instanceId,
-        typeId: cell.typeId,
+        instanceId: entry.instanceId,
+        typeId: entry.cell?.typeId ?? definition.typeId,
         dimensionId: target.dimension?.id ?? entity.dimension?.id ?? "unknown",
-        location: { x: Math.floor(entity.location.x), y: Math.floor(entity.location.y), z: Math.floor(entity.location.z) },
+        location: {
+          x: Math.floor(entity.location.x),
+          y: Math.floor(entity.location.y),
+          z: Math.floor(entity.location.z)
+        },
         facing: "north",
         assembly: true,
         configId: entry.configId || undefined,
-        assemblySlot: cell.slot,
-        localPosition: { x: cell.x, y: cell.y, z: cell.z }
+        assemblySlot: entry.slot ?? undefined,
+        localPosition: entry.localPosition ?? undefined
       };
       const store = entry.configId ? configStore : createAssemblyEntityStore(entity);
       form.button(
-        `${definition.displayName} §8(slot ${cell.slot + 1}, ${cell.x}, ${cell.y}, ${cell.z})`,
+        entry.label,
         () => {
           try { form.close(); } catch {}
           openSettings(player, record, store);
@@ -71,9 +95,3 @@ export function openBYVAssemblyComponentPicker(player, target, registry, configS
     return false;
   }
 }
-
-/**
- * Settings are stored on the BYV batch entity itself. Entity dynamic properties
- * survive ordinary world saves; the key is based on the cell's local position
- * and type, not its transient runtime entity ID or display slot.
- */
