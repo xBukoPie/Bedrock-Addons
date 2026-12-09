@@ -52,13 +52,13 @@ export class PlacedComponentStore {
     this.#world.setDynamicProperty(PROPERTY_KEY,serialized);
   }
 }
-export function createPlacedComponentRecord(typeId,dimensionId,location,facing="north") {
+export function createPlacedComponentRecord(typeId,dimensionId,location,facing) {
   if(typeof typeId!=="string"||!typeId.includes(":"))throw new TypeError("A namespaced component type is required.");
   if(typeof dimensionId!=="string"||!dimensionId.length)throw new TypeError("A dimension id is required.");
   if(!location||!Number.isInteger(location.x)||!Number.isInteger(location.y)||!Number.isInteger(location.z))throw new TypeError("A block location with integer coordinates is required.");
-  if(!VALID_FACINGS.has(facing))throw new TypeError("Component facing must be north, east, south, or west.");
+  if(facing!==undefined&&!VALID_FACINGS.has(facing))throw new TypeError("Component facing must be north, east, south, or west.");
   const instanceId=[dimensionId,location.x,location.y,location.z].join("|");
-  return normalizeRecord({instanceId,typeId,dimensionId,location,facing});
+  return normalizeRecord({instanceId,typeId,dimensionId,location,...(facing===undefined?{}:{facing})});
 }
 function isValidRecord(record) {
   return Boolean(record&&typeof record.instanceId==="string"&&typeof record.typeId==="string"&&typeof record.dimensionId==="string"&&record.location&&
