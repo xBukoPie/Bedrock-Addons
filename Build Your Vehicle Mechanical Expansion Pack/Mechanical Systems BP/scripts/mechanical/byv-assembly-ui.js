@@ -1,5 +1,6 @@
 import { CustomForm, ObservableBoolean } from "@minecraft/server-ui";
 import { createAssemblyEntityStore, componentKey } from "./assembly-component-store.js";
+import { readComponentIdentityFromStates } from "./component-identity.js";
 import {
   findBYVBatchEntities,
   readBYVBatchEntity
@@ -9,13 +10,13 @@ import {
  * Opens the expansion-component picker for an interacted BYV vehicle/seat.
  * Returns false when the target does not contain any registered expansion parts.
  */
-export function openBYVAssemblyComponentPicker(player, target, registry, openSettings) {
+export function openBYVAssemblyComponentPicker(player, target, registry, configStore, openSettings) {
   const entries = [];
   for (const entity of findBYVBatchEntities(target)) {
     for (const cell of readBYVBatchEntity(entity)) {
       if (!registry.has(cell.typeId)) continue;
       const definition = registry.get(cell.typeId);
-      entries.push({ entity, cell, definition });
+      const configId = readComponentIdentityFromStates(cell.localStates);\n      entries.push({ entity, cell, definition, configId: configId && configStore.has(configId) ? configId : 0 });
     }
   }
   if (!entries.length) return false;
@@ -39,11 +40,11 @@ export function openBYVAssemblyComponentPicker(player, target, registry, openSet
         dimensionId: target.dimension?.id ?? entity.dimension?.id ?? "unknown",
         location: { x: Math.floor(entity.location.x), y: Math.floor(entity.location.y), z: Math.floor(entity.location.z) },
         facing: "north",
-        assembly: true,
+        assembly: true,\n        configId: entry.configId || undefined,
         assemblySlot: cell.slot,
         localPosition: { x: cell.x, y: cell.y, z: cell.z }
       };
-      const store = createAssemblyEntityStore(entity);
+      const store = entry.configId ? configStore : createAssemblyEntityStore(entity);
       form.button(
         `${definition.displayName} §8(slot ${cell.slot + 1}, ${cell.x}, ${cell.y}, ${cell.z})`,
         () => {
