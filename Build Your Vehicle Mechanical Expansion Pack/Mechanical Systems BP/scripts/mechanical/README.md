@@ -5,7 +5,7 @@
 - Four standardized port kinds: mechanical, power, control, and structural.
 - Direction and channel compatibility checks.
 - Persistent records for placed components.
-- Face-adjacency discovery across all six block directions.
+- Face-aware port discovery across all six block directions, including per-component horizontal facing.
 - A readiness evaluator for the power → motor → rotary-device chain and its control input.
 - A deterministic rotary-drive simulation with abstract game units.
 - A tick-driven runtime that advances motor speed gradually and independently tracks each motor assembly.
@@ -68,6 +68,6 @@ placed block in the expansion's world dynamic-property store.
 All values are abstract game units, not real-world engineering specifications.
 The test bench remains an inspection tool and does not need a settings form.
 
-Settings are read by the tick runtime. Lowering power below motor demand prevents startup;
+Settings are currently keyed to the component's world placement record. This persists across ordinary world saves and placement-record refreshes, but it does not yet follow a component into a ByV physics assembly. That requires a supported way to map ByV's assembled component records back to expansion component identities; the original pack's internal assembly data is private and must be isolated behind a compatibility adapter rather than assumed to be a stable public API. The assembled-object component picker and assembly-safe configuration persistence remain pending.\n\nMechanical ports now declare the faces on which they connect. Horizontal port faces rotate with the component's stored facing; vertical faces remain vertical. A link is created only when the two ports face one another, their kinds and channels match, and their directions are compatible.\n\nSettings are read by the tick runtime. Lowering power below motor demand prevents startup;
 disabling the console removes the command; increasing device load beyond motor rated torque
 causes the motor to report an overload. Motor target speed and torque rating are configurable.
