@@ -8,7 +8,7 @@
       }
     },
     "components": {
-      "minecraft:display_name": "Control Console",
+      "minecraft:display_name": "tile.mechanical_systems:control_console.name",
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
