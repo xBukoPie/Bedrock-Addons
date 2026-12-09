@@ -56,3 +56,23 @@ test("components in other dimensions are excluded", () => {
 test("diagonal blocks are not face-adjacent", () => {
   assert.equal(areFaceAdjacent({ x: 0, y: 0, z: 0 }, { x: 1, y: 1, z: 0 }), false);
 });
+
+test("all six face directions are discovered without duplicate links", () => {
+  const { registry } = registerCoreComponents();
+  const dimension = "minecraft:overworld";
+  const center = createPlacedComponentRecord("mechanical_systems:power_source", dimension, { x: 0, y: 64, z: 0 });
+  const neighbors = [
+    { x: 1, y: 64, z: 0 },
+    { x: -1, y: 64, z: 0 },
+    { x: 0, y: 65, z: 0 },
+    { x: 0, y: 63, z: 0 },
+    { x: 0, y: 64, z: 1 },
+    { x: 0, y: 64, z: -1 }
+  ].map((location) => createPlacedComponentRecord("mechanical_systems:rotary_motor", dimension, location));
+
+  const { graph, placedCount } = buildPlacedComponentGraph([center, ...neighbors], registry, dimension);
+  const powerLinks = graph.getConnections().filter((edge) => edge.kind === "power");
+
+  assert.equal(placedCount, 7);
+  assert.equal(powerLinks.length, 6);
+});
