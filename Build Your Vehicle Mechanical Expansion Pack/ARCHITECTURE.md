@@ -1,9 +1,9 @@
 # Mechanical Systems Expansion — Architecture
 
 ## Product direction
-A modular mechanical construction expansion for Build Your Vehicle v2.0. Military
-engineering is one application of the framework, alongside industrial machinery,
-transportation, and general contraptions.
+A modular mechanical construction expansion for Build Your Vehicle v2.0. Industrial machinery,
+transportation, general contraptions, and fictional military engineering are possible applications
+of the shared mechanical framework.
 
 ## Architectural principles
 1. System-first: implement reusable systems before individual machines.
@@ -26,13 +26,28 @@ power, control, and structural. Directions are input, output, or bidirectional.
 Channel defaults to the standard channel.
 
 A connection is valid only when both components exist, named ports exist, kinds and
-channels match, and directions are compatible. Connections are logical relationships
-only in this milestone.
+channels match, and directions are compatible. A connection is a logical relationship
+only; it does not yet transmit force, energy, or signals.
 
 ## Current prototype
-The BP contains a JavaScript registry and connection graph. Four abstract component
-types demonstrate the interface model: Rotary Motor, Rotary Device, Control Console,
-and Power Source. The RP contains localization scaffolding only.
+The Behavior Pack contains:
+- A component type registry with four abstract types: Rotary Motor, Rotary Device,
+  Control Console, and Power Source.
+- A connection graph that validates compatible ports and removes dangling connections.
+- An Interface Test Bench custom block. Interacting with it creates a temporary four-node
+  graph and validates power, control, and rotational interface connections.
+
+The test bench confirms that the expansion can register and respond to its own custom
+Bedrock block component. It does not yet represent placed machine components, persist
+assemblies, simulate power, or move blocks/entities. Its graph is rebuilt on every use.
+
+## Next technical milestones
+1. Convert the abstract component types into placed, identifiable in-world components.
+2. Persist component identity and assembly membership safely across world reloads.
+3. Add power demand/supply accounting before attempting motion simulation.
+4. Define a narrow adapter boundary for any future interaction with Build Your Vehicle
+   movable structures, using only documented or explicitly exposed interfaces.
+5. Add motion and control simulation after the above contracts are testable.
 
 ## Compatibility
 - BP depends on the original Build Your Vehicle BP UUID.
@@ -41,8 +56,8 @@ and Power Source. The RP contains localization scaffolding only.
 - The extension does not edit, copy, or import private implementation files from the
   original pack.
 
-## Known technical constraints
-The original add-on's private runtime APIs are not presumed reusable. Integration must
-use documented Bedrock APIs or an explicitly exposed extension interface. Before
-connecting the graph to in-world entities, confirm target engine and Script API versions
-in a Bedrock test world.
+## Technical constraints
+The target manifest declares Bedrock 1.26.50 and stable `@minecraft/server` 2.10.0.
+The in-world test bench uses the documented stable custom block component registration
+flow. The actual target game build and world loading behavior still require in-world
+validation. No Minecraft playtest has been completed yet.
