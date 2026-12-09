@@ -71,3 +71,23 @@ The test bench remains an inspection tool and does not need a settings form.
 Settings are currently keyed to the component's world placement record. This persists across ordinary world saves and placement-record refreshes, but it does not yet follow a component into a ByV physics assembly. That requires a supported way to map ByV's assembled component records back to expansion component identities; the original pack's internal assembly data is private and must be isolated behind a compatibility adapter rather than assumed to be a stable public API. The assembled-object component picker and assembly-safe configuration persistence remain pending.\n\nMechanical ports now declare the faces on which they connect. Horizontal port faces rotate with the component's stored facing; vertical faces remain vertical. A link is created only when the two ports face one another, their kinds and channels match, and their directions are compatible.\n\nSettings are read by the tick runtime. Lowering power below motor demand prevents startup;
 disabling the console removes the command; increasing device load beyond motor rated torque
 causes the motor to report an overload. Motor target speed and torque rating are configurable.
+
+## BYV assembled-object compatibility
+
+The expansion subscribes to entity interaction and walks the BYV rideable hierarchy
+to locate `rc_bv:block_batch` entities. Its isolated compatibility reader supports
+the observed BYV v1 JSON and v2/v3 compact batch encodings. Only batch cells whose
+block type is registered by this expansion are shown in the BYV-style component picker.
+
+Settings for an assembled component are stored in the corresponding BYV batch
+entity's `mechanical_systems:assembly_configs` dynamic property. The key uses the
+component type and its BYV-local cell coordinates, not the temporary entity ID or
+display slot. Entity dynamic properties are saved with ordinary world saves, so
+settings can survive a world save/reload while the same BYV batch entity remains.
+
+**Compatibility boundary:** BYV's batch format and entity hierarchy are private
+implementation details, not a supported public API. The reader is isolated and
+fails closed on malformed or unknown data. If BYV rebuilds or splits a batch entity,
+the new entity may not inherit this expansion-owned property. Transfer of settings
+through batch rebuilds, merges/splits, and disassembly is not yet guaranteed. The
+adapter does not write to BYV's `rc_bv:batch` data and does not modify original pack files.
