@@ -34,7 +34,7 @@ export function createPlacedComponentBlockComponent(typeId,registry,store,config
         const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location,readPlacedFacing(event));
         const configId=ensureComponentIdentity(event.block,configStore,store.getConfig(record.instanceId));
         store.upsert(record);
-        event.block.__mechanicalConfigId=configId;
+        store.updateConfig(record.instanceId,configStore.getConfig(configId));
       }
       catch(error){console.warn(`[Mechanical Systems] Could not register placed component: ${error.message}`);}
     },
@@ -43,7 +43,7 @@ export function createPlacedComponentBlockComponent(typeId,registry,store,config
         const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location);
         const configId=readComponentIdentity(event.block.permutation);
         store.remove(record.instanceId);
-        if(configId)configStore.remove(configId);
+        // Keep the stable config record: BYV may recreate this block during disassembly.
       }
       catch(error){console.warn(`[Mechanical Systems] Could not remove placed component: ${error.message}`);}
     },
@@ -53,6 +53,7 @@ export function createPlacedComponentBlockComponent(typeId,registry,store,config
         const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location);
         const configId=ensureComponentIdentity(event.block,configStore,store.getConfig(record.instanceId));
         store.upsert(record);
+        store.updateConfig(record.instanceId,configStore.getConfig(configId));
         const current={...(store.getAll().find((item)=>item.instanceId===record.instanceId)??record),configId};
         if(typeof openSettings==="function"){openSettings(event.player,current,store);return;}
         const {graph}=buildPlacedComponentGraph(store.getAll(),registry,event.dimension.id);
