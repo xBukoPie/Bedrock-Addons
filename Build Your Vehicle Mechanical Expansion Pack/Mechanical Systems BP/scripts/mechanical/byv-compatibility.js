@@ -36,21 +36,17 @@ export function readBYVBatchEntity(entity) {
  * BYV's assembled seat uses a rideable hierarchy. Walk that hierarchy without
  * depending on BYV's private seat entity identifier or physics implementation.
  */
-export function findBYVBatchEntities(root, maxDepth = 3) {
+export function findBYVAssemblyEntities(root, maxDepth = 3) {
   if (!root?.isValid) return [];
   const queue = [{ entity: root, depth: 0 }];
   const visited = new Set();
-  const batches = [];
+  const entities = [];
 
   while (queue.length) {
     const { entity, depth } = queue.shift();
     if (!entity?.isValid || visited.has(entity.id)) continue;
     visited.add(entity.id);
-
-    if (entity.typeId === "rc_bv:block_batch") {
-      batches.push(entity);
-      continue;
-    }
+    entities.push(entity);
     if (depth >= maxDepth) continue;
 
     try {
@@ -61,10 +57,33 @@ export function findBYVBatchEntities(root, maxDepth = 3) {
         }
       }
     } catch {
-      // An entity without a readable rideable component is not a BYV batch root.
+      // Entities without a readable rideable component are valid leaves.
     }
   }
-  return batches;
+  return entities;
+}
+
+export function findBYVBatchEntities(root, maxDepth = 3) {
+  return findBYVAssemblyEntities(root, maxDepth)
+    .filter((entity) => entity.typeId === "rc_bv:block_batch");
+}
+
+export function readBYVIndividualBlockEntity(entity) {
+  if (!entity?.isValid || entity.typeId === "rc_bv:block_batch") return null;
+  try {
+    const typeId = entity.getDynamicProperty("rc_bv:original_type");
+    const rawStates = entity.getDynamicProperty("rc_bv:bstates");
+    if (typeof typeId !== "string" || !typeId.startsWith("mechanical_systems:")) return null;
+    let localStates = {};
+    if (typeof rawStates === "string" && rawStates.length) {
+      const parsed = JSON.parse(rawStates);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+      localStates = parsed;
+    }
+    return { typeId, localStates };
+  } catch {
+    return null;
+  }
 }
 
 function normalizeLegacyCells(cells) {
