@@ -1,7 +1,6 @@
 import { ConnectionGraph } from "./connection-graph.js";
 import { createPlacedComponentRecord } from "./placed-component-store.js";
 import { evaluateAssemblyReadiness } from "./assembly-readiness.js";
-import { simulateRotaryDrive } from "./drive-simulation.js";
 
 const FORWARD_NEIGHBORS = Object.freeze([
   Object.freeze({ x: 1, y: 0, z: 0 }),
@@ -75,7 +74,7 @@ export function createPlacedComponentBlockComponent(typeId, registry, store) {
   };
 }
 
-export function createInterfaceTestBenchComponent(registry, store) {
+export function createInterfaceTestBenchComponent(registry, store, simulationRuntime) {
   return {
     onPlayerInteract(event) {
       if (!event.player) return;
@@ -85,10 +84,10 @@ export function createInterfaceTestBenchComponent(registry, store) {
         const connections = graph.getConnections();
         const byKind = countByKind(connections);
         const readiness = evaluateAssemblyReadiness(records, graph, event.dimension.id);
-        const simulation = readiness.driveChainReady ? simulateRotaryDrive() : null;
-        const simulationSummary = simulation
-          ? " Drive simulation: " + simulation.status + "; speed " + simulation.speed.toFixed(1) + " game units; delivered torque " + simulation.deliveredTorque.toFixed(1) + " game units."
-          : " Drive simulation: unavailable until power, control, and mechanical links are complete.";
+        const runtimeStates = simulationRuntime?.getStatesForDimension(event.dimension.id) ?? [];
+        const simulationSummary = runtimeStates.length
+          ? " Live drive states: " + runtimeStates.map((state, index) => `motor ${index + 1} ${state.status}, speed ${state.speed.toFixed(1)} game units, delivered torque ${state.deliveredTorque.toFixed(1)} game units`).join("; ") + "."
+          : " Live drive states: waiting for the next simulation tick or no motors are placed.";
         event.player.sendMessage(
           `[Mechanical Systems] Current-dimension assembly index: ${placedCount} placed components, ${connections.length} compatible face-adjacent links. Power: ${byKind.power}; mechanical: ${byKind.mechanical}; control: ${byKind.control}; structural: ${byKind.structural}. Drive chain: ${readiness.driveChainReady ? "READY" : "INCOMPLETE"} (power ${readiness.powerConnected ? "OK" : "missing"}, control ${readiness.controlConnected ? "OK" : "missing"}, mechanical ${readiness.mechanicalConnected ? "OK" : "missing"}).${simulationSummary} This is an abstract game-unit simulation, not physical movement.`
         );
