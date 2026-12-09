@@ -36,10 +36,39 @@ export class PlacedComponentStore {
 
   upsert(record) {
     if (!isValidRecord(record)) throw new TypeError("Invalid placed component record.");
+    const existing = this.getAll().find((item) => item.instanceId === record.instanceId);
     const records = this.getAll().filter((item) => item.instanceId !== record.instanceId);
-    records.push(normalizeRecord(record));
+    records.push(normalizeRecord({
+      ...record,
+      config: { ...(existing?.config ?? {}), ...(record.config ?? {}) }
+    }));
     this.#save(records);
     return record.instanceId;
+  }
+
+  getConfig(instanceId, defaults = {}) {
+    const record = this.getAll().find((item) => item.instanceId === instanceId);
+    return Object.freeze({ ...defaults, ...(record?.config ?? {}) });
+  }
+
+  updateConfig(instanceId, patch) {
+    if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
+      throw new TypeError("Component settings must be an object.");
+    }
+    const records = this.getAll();
+    const index = records.findIndex((item) => item.instanceId === instanceId);
+    if (index < 0) throw new Error("The placed component no longer exists.");
+    for (const [key, value] of Object.entries(patch)) {
+      if (typeof value !== "boolean" && (typeof value !== "number" || !Number.isFinite(value))) {
+        throw new TypeError(`Setting ${key} must be a finite number or boolean.`);
+      }
+    }
+    const next = records.map((record, recordIndex) => recordIndex === index
+      ? normalizeRecord({ ...record, config: { ...(record.config ?? {}), ...patch } })
+      : record
+    );
+    this.#save(next);
+    return this.getConfig(instanceId);
   }
 
   remove(instanceId) {
@@ -76,6 +105,7 @@ function isValidRecord(record) {
     typeof record.typeId === "string" &&
     typeof record.dimensionId === "string" &&
     record.location &&
+    (record.config === undefined || (record.config && typeof record.config === "object" && !Array.isArray(record.config))) &&
     Number.isInteger(record.location.x) &&
     Number.isInteger(record.location.y) &&
     Number.isInteger(record.location.z)
@@ -91,6 +121,7 @@ function normalizeRecord(record) {
       x: record.location.x,
       y: record.location.y,
       z: record.location.z
-    })
+    }),
+    config: Object.freeze({ ...(record.config ?? {}) })
   });
 }
