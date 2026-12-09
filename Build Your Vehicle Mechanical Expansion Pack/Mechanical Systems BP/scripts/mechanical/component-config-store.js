@@ -1,6 +1,6 @@
 const PROPERTY_KEY = "mechanical_systems:component_configs";
 const MAX_PROPERTY_LENGTH = 30000;
-const MAX_ID = 65535;
+const MAX_ID = 4095;
 
 export class ComponentConfigStore {
   #world;
@@ -82,7 +82,8 @@ export class ComponentConfigStore {
 
 export function encodeComponentIdentity(id) {
   const value = normalizeId(id);
-  return { high: Math.floor(Number(value) / 256), low: Number(value) % 256 };
+  const number = Number(value);
+  return { a: Math.floor(number / 256), b: Math.floor(number / 16) % 16, c: number % 16 };
 }
 
 export function decodeComponentIdentity(high, low) {
@@ -94,7 +95,7 @@ export function decodeComponentIdentity(high, low) {
 function normalizeId(id) {
   const value = Number(id);
   if (!Number.isInteger(value) || value < 1 || value > MAX_ID) {
-    throw new TypeError("Component identity must be an integer from 1 to 65535.");
+    throw new TypeError("Component identity must be an integer from 1 to 4095.");
   }
   return String(value);
 }
