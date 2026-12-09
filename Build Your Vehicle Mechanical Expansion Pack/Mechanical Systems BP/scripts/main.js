@@ -14,7 +14,11 @@ const core = registerCoreComponents();
 const placedComponentStore = new PlacedComponentStore(world);
 const componentConfigStore = new ComponentConfigStore(world);
 
-function openSettingsForComponent(player, record) {
+function openSettingsForComponent(player, record, fallbackStore) {
+  if (!record.configId) {
+    openComponentSettings(player, record, fallbackStore);
+    return;
+  }
   const store = {
     getConfig(_instanceId, defaults = {}) {
       return componentConfigStore.getConfig(record.configId, defaults);
