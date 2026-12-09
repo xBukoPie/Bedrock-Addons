@@ -48,8 +48,9 @@ export class MechanicalSimulationRuntime {
         const complete = hasPower && hasControl && hasDevice;
         const profile = {
           ...DEFAULT_DRIVE_PROFILE,
-          supply: complete ? DEFAULT_DRIVE_PROFILE.supply : 0,
-          command: complete ? DEFAULT_DRIVE_PROFILE.command : 0
+          supply: hasPower ? DEFAULT_DRIVE_PROFILE.supply : 0,
+          command: hasControl ? DEFAULT_DRIVE_PROFILE.command : 0,
+          loadTorque: hasDevice ? DEFAULT_DRIVE_PROFILE.loadTorque : 0
         };
         const previous = this.#states.get(motor.instanceId) ?? { speed: 0 };
         const state = stepRotaryDrive(previous, profile, deltaSeconds);
