@@ -8,6 +8,7 @@
 - Face-adjacency discovery across all six block directions.
 - A readiness evaluator for the power → motor → rotary-device chain and its control input.
 - A deterministic rotary-drive simulation with abstract game units.
+- A tick-driven runtime that advances motor speed gradually and independently tracks each motor assembly.
 - An in-world Interface Test Bench report.
 
 ## Rotary simulation model
@@ -16,19 +17,21 @@ rated torque, and load torque. It reports whether the motor can run and its resu
 speed and delivered torque.
 
 The default profile is intentionally small and illustrative. Its values are game units,
-not real-world engineering measurements. The model currently excludes inertia, heat,
-fuel, gearing, transient behavior, and physical movement. It does not move Minecraft
-blocks or entities.
+not real-world engineering measurements. The model now advances over time using simple game-unit acceleration and deceleration.
+The Bedrock adapter runs every five game ticks and updates each placed motor independently.
+The model still excludes real inertia, heat, fuel, gearing, collisions, and physical movement.
+It does not move Minecraft blocks or entities.
 
 ## Deliberate limitations
 A valid graph edge means only that two declared ports are compatible. The drive model
-runs only after the required logical links are present. It is a deterministic calculation,
-not a continuous physics simulation.
+runs only after the required logical links are present. It is a deterministic game simulation with a small stateful speed ramp, not a continuous
+physics simulation. Power and control links are evaluated separately for each motor; a
+connected rotary device supplies the modeled load.
 
 The original add-on is treated as an external dependency. No private script modules
 or internal state are imported.
 
-## In-world test
+## Current block identification\n\nThe block textures are temporary vanilla placeholders:\n\n| Block | Current placeholder texture | Purpose |\n| --- | --- | --- |\n| Power Source | Redstone Block | Supplies the motor with abstract power. |\n| Rotary Motor | Copper Block | Converts power and a control command into rotary output. |\n| Rotary Device | Iron Block | Represents a rotary load receiving the motor output. |\n| Control Console | Lapis Block | Provides the motor activation command. |\n| Interface Test Bench | Stone | Reports assembly links and live motor state. |\n\nThese textures are not final visual designs. Use the block names in the creative inventory\nto identify them; the placeholder materials are only visual stand-ins.\n\n## In-world test
 Enable the original Build Your Vehicle pack and both Mechanical Systems packs. Place
 the Power Source, Rotary Motor, Rotary Device, and Control Console blocks so the required
 interfaces are face-adjacent. Interact with the Interface Test Bench to inspect the
