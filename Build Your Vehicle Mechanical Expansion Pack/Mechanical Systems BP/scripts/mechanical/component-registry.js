@@ -36,5 +36,7 @@ function normalizePort(port) {
   if (typeof channel !== "string" || !channel.length) throw new TypeError("Port channel must be a non-empty string.");
   const faces = port.faces === undefined ? null : [...new Set(port.faces)];
   if (faces && (!faces.length || faces.some((face) => !VALID_FACES.has(face)))) throw new TypeError(`Port ${port.id} has an invalid face list.`);
-  return Object.freeze({ id: port.id, kind: port.kind, direction: port.direction, channel, faces: faces && Object.freeze(faces) });
+  const normalized = { id: port.id, kind: port.kind, direction: port.direction, channel };
+  if (faces) normalized.faces = Object.freeze(faces);
+  return Object.freeze(normalized);
 }
