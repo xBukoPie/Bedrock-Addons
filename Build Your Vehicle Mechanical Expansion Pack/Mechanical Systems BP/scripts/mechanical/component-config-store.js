@@ -86,10 +86,9 @@ export function encodeComponentIdentity(id) {
   return { a: Math.floor(number / 256), b: Math.floor(number / 16) % 16, c: number % 16 };
 }
 
-export function decodeComponentIdentity(high, low) {
-  if (!Number.isInteger(high) || high < 0 || high > 255 ||
-      !Number.isInteger(low) || low < 0 || low > 255) return 0;
-  return high * 256 + low;
+export function decodeComponentIdentity(a, b, c) {
+  if (![a, b, c].every((value) => Number.isInteger(value) && value >= 0 && value <= 15)) return 0;
+  return a * 256 + b * 16 + c;
 }
 
 function normalizeId(id) {
