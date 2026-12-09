@@ -1,39 +1,35 @@
 import { ConnectionGraph } from "./connection-graph.js";
 import { createPlacedComponentRecord } from "./placed-component-store.js";
 
+const FORWARD_NEIGHBORS = Object.freeze([
+  Object.freeze({ x: 1, y: 0, z: 0 }),
+  Object.freeze({ x: 0, y: 1, z: 0 }),
+  Object.freeze({ x: 0, y: 0, z: 1 })
+]);
+
 export function buildPlacedComponentGraph(records, registry, dimensionId) {
   const graph = new ConnectionGraph();
   const placed = records.filter((record) =>
     record.dimensionId === dimensionId && registry.has(record.typeId)
   );
+  const byLocation = new Map();
 
   for (const record of placed) {
     graph.addNode(record.instanceId, record.typeId, registry);
+    byLocation.set(locationKey(record.location), record);
   }
 
-  for (let i = 0; i < placed.length; i++) {
-    for (let j = i + 1; j < placed.length; j++) {
-      const a = placed[i];
-      const b = placed[j];
-      if (!areFaceAdjacent(a.location, b.location)) continue;
-
-      const aPorts = registry.get(a.typeId).ports;
-      const bPorts = registry.get(b.typeId).ports;
-      for (const aPort of aPorts) {
-        for (const bPort of bPorts) {
-          if (aPort.kind !== bPort.kind || aPort.channel !== bPort.channel) continue;
-          try {
-            graph.connect({
-              from: a.instanceId,
-              fromPort: aPort.id,
-              to: b.instanceId,
-              toPort: bPort.id
-            });
-          } catch {
-            // Adjacent ports that are incompatible by direction are simply not linked.
-          }
-        }
-      }
+  // Inspect only the three positive axes. Every face-adjacent pair is visited
+  // exactly once, avoiding the previous all-pairs O(n²) scan.
+  for (const record of placed) {
+    for (const offset of FORWARD_NEIGHBORS) {
+      const neighborLocation = {
+        x: record.location.x + offset.x,
+        y: record.location.y + offset.y,
+        z: record.location.z + offset.z
+      };
+      const neighbor = byLocation.get(locationKey(neighborLocation));
+      if (neighbor) connectCompatiblePorts(record, neighbor, registry, graph);
     }
   }
 
@@ -95,6 +91,27 @@ export function createInterfaceTestBenchComponent(registry, store) {
   };
 }
 
+function connectCompatiblePorts(a, b, registry, graph) {
+  const aPorts = registry.get(a.typeId).ports;
+  const bPorts = registry.get(b.typeId).ports;
+
+  for (const aPort of aPorts) {
+    for (const bPort of bPorts) {
+      if (aPort.kind !== bPort.kind || aPort.channel !== bPort.channel) continue;
+      try {
+        graph.connect({
+          from: a.instanceId,
+          fromPort: aPort.id,
+          to: b.instanceId,
+          toPort: bPort.id
+        });
+      } catch {
+        // Matching interface kinds can still have incompatible directions.
+      }
+    }
+  }
+}
+
 function sendComponentReport(player, record, registry, graph) {
   const definition = registry.get(record.typeId);
   const connections = graph.getConnections(record.instanceId);
@@ -111,4 +128,8 @@ function countByKind(connections) {
   const counts = { power: 0, mechanical: 0, control: 0, structural: 0 };
   for (const connection of connections) counts[connection.kind]++;
   return counts;
+}
+
+function locationKey(location) {
+  return `${location.x},${location.y},${location.z}`;
 }
