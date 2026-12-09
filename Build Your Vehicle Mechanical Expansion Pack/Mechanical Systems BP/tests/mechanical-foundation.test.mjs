@@ -75,3 +75,15 @@ test("removing a component also removes its connections", () => {
   assert.equal(graph.getConnections().length, 0);
   assert.equal(graph.removeNode("motor-1"), false);
 });
+
+test("duplicate port identifiers within one component are rejected", () => {
+  const registry = new ComponentRegistry();
+  assert.throws(() => registry.register({
+    typeId:"mechanical_systems:bad_component",
+    displayName:"Bad Component",
+    ports:[
+      {id:"port",kind:"power",direction:"input"},
+      {id:"port",kind:"power",direction:"output"}
+    ]
+  }), /Duplicate port id/);
+});
