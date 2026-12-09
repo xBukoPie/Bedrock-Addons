@@ -61,4 +61,41 @@ export function simulateRotaryDrive(profile = DEFAULT_DRIVE_PROFILE) {
   });
 }
 
+/**
+ * Advances an abstract rotary drive by one simulation interval.
+ * All values are game units. This is not a physical engineering model.
+ */
+export function stepRotaryDrive(previousState = { speed: 0 }, profile, deltaSeconds) {
+  if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
+    throw new TypeError("deltaSeconds must be a finite, non-negative number.");
+  }
+  const target = simulateRotaryDrive(profile);
+  const acceleration = profile.acceleration ?? 20;
+  const deceleration = profile.deceleration ?? 30;
+  for (const [name, value] of Object.entries({ acceleration, deceleration })) {
+    if (!Number.isFinite(value) || value < 0) {
+      throw new TypeError(`${name} must be a finite, non-negative number.`);
+    }
+  }
+  const currentSpeed = previousState.speed ?? 0;
+  if (!Number.isFinite(currentSpeed) || currentSpeed < 0) {
+    throw new TypeError("previousState.speed must be a finite, non-negative number.");
+  }
+  const targetSpeed = target.running ? target.speed : 0;
+  const rate = targetSpeed >= currentSpeed ? acceleration : deceleration;
+  const change = rate * deltaSeconds;
+  const speed = targetSpeed > currentSpeed
+    ? Math.min(targetSpeed, currentSpeed + change)
+    : Math.max(targetSpeed, currentSpeed - change);
+
+  return Object.freeze({
+    ...target,
+    speed,
+    atTargetSpeed: speed === targetSpeed,
+    status: target.running
+      ? (speed === targetSpeed ? "running" : "starting")
+      : (speed > 0 ? "stopping" : target.status)
+  });
+}
+
 export { DEFAULT_DRIVE_PROFILE };
