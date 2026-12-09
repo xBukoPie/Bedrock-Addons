@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { registerCoreComponents } from "../scripts/mechanical/core-components.js";
 import { PlacedComponentStore, createPlacedComponentRecord } from "../scripts/mechanical/placed-component-store.js";
 import { areFaceAdjacent, buildPlacedComponentGraph } from "../scripts/mechanical/placed-components.js";
+import { evaluateAssemblyReadiness } from "../scripts/mechanical/assembly-readiness.js";
 
 function createFakeWorld() {
   const properties = new Map();
@@ -75,4 +76,42 @@ test("all six face directions are discovered without duplicate links", () => {
 
   assert.equal(placedCount, 7);
   assert.equal(powerLinks.length, 6);
+});
+
+
+test("assembly readiness requires power, control, and mechanical links", () => {
+  const { registry } = registerCoreComponents();
+  const dimension = "minecraft:overworld";
+  const records = [
+    createPlacedComponentRecord("mechanical_systems:power_source", dimension, { x: 0, y: 64, z: 0 }),
+    createPlacedComponentRecord("mechanical_systems:rotary_motor", dimension, { x: 1, y: 64, z: 0 }),
+    createPlacedComponentRecord("mechanical_systems:rotary_device", dimension, { x: 2, y: 64, z: 0 }),
+    createPlacedComponentRecord("mechanical_systems:control_console", dimension, { x: 1, y: 64, z: 1 })
+  ];
+  const { graph } = buildPlacedComponentGraph(records, registry, dimension);
+  const readiness = evaluateAssemblyReadiness(records, graph, dimension);
+
+  assert.deepEqual(readiness, {
+    powerConnected: true,
+    controlConnected: true,
+    mechanicalConnected: true,
+    driveChainReady: true
+  });
+});
+
+test("assembly readiness remains incomplete when a control link is absent", () => {
+  const { registry } = registerCoreComponents();
+  const dimension = "minecraft:overworld";
+  const records = [
+    createPlacedComponentRecord("mechanical_systems:power_source", dimension, { x: 0, y: 64, z: 0 }),
+    createPlacedComponentRecord("mechanical_systems:rotary_motor", dimension, { x: 1, y: 64, z: 0 }),
+    createPlacedComponentRecord("mechanical_systems:rotary_device", dimension, { x: 2, y: 64, z: 0 })
+  ];
+  const { graph } = buildPlacedComponentGraph(records, registry, dimension);
+  const readiness = evaluateAssemblyReadiness(records, graph, dimension);
+
+  assert.equal(readiness.powerConnected, true);
+  assert.equal(readiness.mechanicalConnected, true);
+  assert.equal(readiness.controlConnected, false);
+  assert.equal(readiness.driveChainReady, false);
 });
