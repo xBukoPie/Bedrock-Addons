@@ -1,0 +1,61 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "authors": [
+      "xBukoPie"
+    ],
+    "product_type": "addon"
+  },
+  "header": {
+    "name": "Mechanical Systems BP",
+    "description": "Behavior Pack for the Build Your Vehicle Mechanical Expansion Pack.",
+    "uuid": "b83d9c2e-1a7f-4e6b-9d12-5c8a7f31e204",
+    "pack_scope": "world",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "0e4e2d8a-7c61-4b92-a1f5-6d3c9e8b2a70",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "7a1c5e93-2b84-4d6f-9a30-8e2c1b5f7d46",
+      "entry": "scripts/main.js",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "uuid": "bb513326-a899-46b1-acb2-4cd9992fa94d",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
