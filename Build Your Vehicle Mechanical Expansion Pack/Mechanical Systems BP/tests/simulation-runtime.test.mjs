@@ -58,6 +58,7 @@ test("tick runtime stops a motor when its control link is removed", () => {
   const stopping = runtime.tick(0.05)[0];
 
   assert.equal(stopping.hasControl, false);
+  assert.equal(stopping.controlConnected, false);
   assert.equal(stopping.status, "stopping");
   assert.equal(stopping.speed, 3.5);
 });
