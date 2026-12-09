@@ -41,7 +41,7 @@ export function areFaceAdjacent(a, b) {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) === 1;
 }
 
-export function createPlacedComponentBlockComponent(typeId, registry, store) {
+export function createPlacedComponentBlockComponent(typeId, registry, store, openSettings) {
   return {
     onPlace(event) {
       try {
@@ -65,6 +65,10 @@ export function createPlacedComponentBlockComponent(typeId, registry, store) {
       try {
         const record = createPlacedComponentRecord(typeId, event.dimension.id, event.block.location);
         store.upsert(record);
+        if (typeof openSettings === "function") {
+          openSettings(event.player, record, store);
+          return;
+        }
         const { graph } = buildPlacedComponentGraph(store.getAll(), registry, event.dimension.id);
         sendComponentReport(event.player, record, registry, graph);
       } catch (error) {
@@ -87,9 +91,9 @@ export function createInterfaceTestBenchComponent(registry, store, simulationRun
         const fallbackReadiness = evaluateAssemblyReadiness(records, graph, event.dimension.id);
         const readiness = runtimeStates.length
           ? {
-              powerConnected: runtimeStates.some((state) => state.hasPower),
-              controlConnected: runtimeStates.some((state) => state.hasControl),
-              mechanicalConnected: runtimeStates.some((state) => state.hasDevice),
+              powerConnected: runtimeStates.some((state) => state.powerConnected),
+              controlConnected: runtimeStates.some((state) => state.controlConnected),
+              mechanicalConnected: runtimeStates.some((state) => state.mechanicalConnected),
               driveChainReady: runtimeStates.some((state) => state.complete)
             }
           : fallbackReadiness;
