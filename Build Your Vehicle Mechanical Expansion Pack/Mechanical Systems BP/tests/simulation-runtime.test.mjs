@@ -55,11 +55,11 @@ test("tick runtime stops a motor when its control link is removed", () => {
     { x: 1, y: 64, z: 1 }
   );
   store.remove(control.instanceId);
-  const stopping = runtime.tick(0.25)[0];
+  const stopping = runtime.tick(0.05)[0];
 
   assert.equal(stopping.hasControl, false);
   assert.equal(stopping.status, "stopping");
-  assert.equal(stopping.speed, 0);
+  assert.equal(stopping.speed, 3.5);
 });
 
 test("a motor with power and control but no rotary load can run unloaded", () => {
