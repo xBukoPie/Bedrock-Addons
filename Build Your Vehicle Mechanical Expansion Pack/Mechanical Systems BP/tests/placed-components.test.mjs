@@ -115,3 +115,17 @@ test("assembly readiness remains incomplete when a control link is absent", () =
   assert.equal(readiness.controlConnected, false);
   assert.equal(readiness.driveChainReady, false);
 });
+
+test("component settings persist and survive a placement refresh", () => {
+  const world = createFakeWorld();
+  const store = new PlacedComponentStore(world);
+  const record = createPlacedComponentRecord("mechanical_systems:power_source", "minecraft:overworld", { x: 4, y: 64, z: 4 });
+  store.upsert(record);
+  store.updateConfig(record.instanceId, { output: 65, enabled: false });
+
+  // Block interaction refreshes its placement record; it must not erase settings.
+  store.upsert(createPlacedComponentRecord(record.typeId, record.dimensionId, record.location));
+  const reloadedStore = new PlacedComponentStore(world);
+
+  assert.deepEqual(reloadedStore.getConfig(record.instanceId), { output: 65, enabled: false });
+});
