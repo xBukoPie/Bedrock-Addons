@@ -1,6 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { registerCoreComponents } from "./mechanical/core-components.js";
 import { PlacedComponentStore } from "./mechanical/placed-component-store.js";
+import { MechanicalSimulationRuntime } from "./mechanical/simulation-runtime.js";
 import {
   createInterfaceTestBenchComponent,
   createPlacedComponentBlockComponent
@@ -8,6 +9,7 @@ import {
 
 const core = registerCoreComponents();
 const placedComponentStore = new PlacedComponentStore(world);
+const simulationRuntime = new MechanicalSimulationRuntime(placedComponentStore, core.registry);
 
 const componentBlocks = [
   ["mechanical_systems:power_source", "mechanical_systems:power_source"],
@@ -19,7 +21,7 @@ const componentBlocks = [
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent(
     "mechanical_systems:interface_test_bench",
-    createInterfaceTestBenchComponent(core.registry, placedComponentStore)
+    createInterfaceTestBenchComponent(core.registry, placedComponentStore, simulationRuntime)
   );
 
   for (const [componentId, typeId] of componentBlocks) {
@@ -28,6 +30,14 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
       createPlacedComponentBlockComponent(typeId, core.registry, placedComponentStore)
     );
   }
+
+  system.runInterval(() => {
+    try {
+      simulationRuntime.tick(0.25);
+    } catch (error) {
+      console.warn(`[Mechanical Systems] Simulation tick failed: ${error.message}`);
+    }
+  }, 5);
 
   console.warn(
     `[Mechanical Systems] Foundation initialized. Registered component types: ${core.registry.size}; placed component blocks: ${componentBlocks.length}`
