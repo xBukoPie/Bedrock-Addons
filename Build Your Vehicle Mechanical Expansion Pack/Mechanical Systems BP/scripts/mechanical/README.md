@@ -48,3 +48,26 @@ The Node test suite checks registry validation, port compatibility, persistence,
 adjacency discovery, assembly readiness, and rotary simulation states. A GitHub Actions
 workflow is configured to run the suite on changes to this behavior pack on the
 Developments branch.
+
+
+## Component settings
+
+Interacting with a configurable component opens a Build Your Vehicle-style custom form.
+The expansion uses the same `@minecraft/server-ui` custom-form and observable-control
+pattern as the original pack. Values save as the player changes them and persist per
+placed block in the expansion's world dynamic-property store.
+
+| Component | Setting | Range | Default |
+| --- | --- | ---: | ---: |
+| Power Source | Power output | 0–200, step 5 | 100 |
+| Rotary Motor | Target speed | 1–30 | 10 |
+| Rotary Motor | Rated torque | 5–40 | 20 |
+| Rotary Device | Load torque | 0–40 | 8 |
+| Control Console | Send activation command | On / Off | On |
+
+All values are abstract game units, not real-world engineering specifications.
+The test bench remains an inspection tool and does not need a settings form.
+
+Settings are read by the tick runtime. Lowering power below motor demand prevents startup;
+disabling the console removes the command; increasing device load beyond motor rated torque
+causes the motor to report an overload. Motor target speed and torque rating are configurable.
