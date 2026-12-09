@@ -64,6 +64,10 @@
         1,
         0
       ]
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.2.0"
     }
   ]
 }
