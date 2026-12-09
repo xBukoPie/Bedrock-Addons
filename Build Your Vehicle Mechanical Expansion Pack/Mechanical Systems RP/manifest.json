@@ -1,0 +1,46 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "authors": [
+      "xBukoPie"
+    ],
+    "product_type": "addon"
+  },
+  "header": {
+    "name": "Mechanical Systems RP",
+    "description": "Resource Pack for the Build Your Vehicle Mechanical Expansion Pack.",
+    "uuid": "c4a72e19-6f35-4d80-b1c9-2e7a5f3d8b61",
+    "pack_scope": "world",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "9d3f6a20-8b47-4c15-a2e9-7f1b5d6c3a84",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "e1637a30-4a1f-46c8-bbcb-e6b532a5a205",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
