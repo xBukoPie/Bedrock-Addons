@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { decodeBYVBatch } from "../scripts/mechanical/byv-compatibility.js";
 import { createAssemblyEntityStore } from "../scripts/mechanical/assembly-component-store.js";
+import { ComponentConfigStore, encodeComponentIdentity, decodeComponentIdentity } from "../scripts/mechanical/component-config-store.js";
+import { ensureComponentIdentity, readComponentIdentity, readComponentIdentityFromStates } from "../scripts/mechanical/component-identity.js";
 
 const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 function encodeBase64(value, width) {
@@ -76,4 +78,67 @@ test("assembled component settings persist on the BYV batch entity", () => {
   // Recreate the adapter around the same entity property bag, as after a reload.
   const reloadedStore = createAssemblyEntityStore(fakeBatchEntity);
   assert.deepEqual(reloadedStore.getConfig(key), { ratedSpeed: 18, ratedTorque: 25 });
+});
+
+test("stable component identity survives config-store reconstruction", () => {
+  const properties = new Map();
+  const world = {
+    getDynamicProperty(key) { return properties.get(key); },
+    setDynamicProperty(key, value) { value === undefined ? properties.delete(key) : properties.set(key, value); }
+  };
+  const firstStore = new ComponentConfigStore(world);
+  const id = firstStore.allocate({ ratedSpeed: 10 });
+  firstStore.updateConfig(id, { ratedSpeed: 24, ratedTorque: 30 });
+
+  const reloadedStore = new ComponentConfigStore(world);
+  assert.deepEqual(reloadedStore.getConfig(id), { ratedSpeed: 24, ratedTorque: 30 });
+});
+
+test("component identity is encoded in states carried by BYV localStates", () => {
+  const properties = new Map();
+  const world = {
+    getDynamicProperty(key) { return properties.get(key); },
+    setDynamicProperty(key, value) { properties.set(key, value); }
+  };
+  const configStore = new ComponentConfigStore(world);
+  let states = {
+    "mechanical_systems:identity_a": 0,
+    "mechanical_systems:identity_b": 0,
+    "mechanical_systems:identity_c": 0
+  };
+  const block = {
+    isValid: true,
+    get permutation() {
+      return {
+        getState(key) { return states[key]; },
+        withState(key, value) { return { ...this, getState: (stateKey) => stateKey === key ? value : states[stateKey], withState: (nextKey, nextValue) => ({ ...states, [key]: value, [nextKey]: nextValue }) }; }
+      };
+    },
+    setPermutation(permutation) {
+      states = {
+        "mechanical_systems:identity_a": permutation.getState("mechanical_systems:identity_a"),
+        "mechanical_systems:identity_b": permutation.getState("mechanical_systems:identity_b"),
+        "mechanical_systems:identity_c": permutation.getState("mechanical_systems:identity_c")
+      };
+    }
+  };
+  const id = ensureComponentIdentity(block, configStore, { ratedSpeed: 10 });
+  assert.equal(readComponentIdentity(block.permutation), id);
+  assert.equal(readComponentIdentityFromStates(states), id);
+  assert.deepEqual(encodeComponentIdentity(id), {
+    a: Math.floor(id / 256), b: Math.floor(id / 16) % 16, c: id % 16
+  });
+  assert.equal(decodeComponentIdentity(states["mechanical_systems:identity_a"], states["mechanical_systems:identity_b"], states["mechanical_systems:identity_c"]), id);
+});
+
+test("component identity allocator rejects invalid settings and exhausts safely", () => {
+  const properties = new Map();
+  const world = {
+    getDynamicProperty(key) { return properties.get(key); },
+    setDynamicProperty(key, value) { properties.set(key, value); }
+  };
+  const store = new ComponentConfigStore(world);
+  const id = store.allocate({});
+  assert.throws(() => store.updateConfig(id, { ratedSpeed: Number.NaN }), /finite number or boolean/);
+  assert.throws(() => store.getConfig(0), /integer from 1 to 4095/);
 });
