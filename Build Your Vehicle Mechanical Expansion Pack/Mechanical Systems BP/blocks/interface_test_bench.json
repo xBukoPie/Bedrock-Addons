@@ -8,7 +8,7 @@
       }
     },
     "components": {
-      "minecraft:display_name": "Interface Test Bench",
+      "minecraft:display_name": "tile.mechanical_systems:interface_test_bench.name",
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
