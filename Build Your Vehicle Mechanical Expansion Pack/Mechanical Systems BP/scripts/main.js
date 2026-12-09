@@ -3,6 +3,7 @@ import { registerCoreComponents } from "./mechanical/core-components.js";
 import { PlacedComponentStore } from "./mechanical/placed-component-store.js";
 import { MechanicalSimulationRuntime } from "./mechanical/simulation-runtime.js";
 import { openComponentSettings } from "./mechanical/component-settings-ui.js";
+import { openBYVAssemblyComponentPicker } from "./mechanical/byv-assembly-ui.js";
 import {
   createInterfaceTestBenchComponent,
   createPlacedComponentBlockComponent
@@ -11,6 +12,15 @@ import {
 const core = registerCoreComponents();
 const placedComponentStore = new PlacedComponentStore(world);
 const simulationRuntime = new MechanicalSimulationRuntime(placedComponentStore, core.registry);
+
+world.afterEvents.playerInteractWithEntity.subscribe((event) => {
+  if (!event.player || !event.target) return;
+  try {
+    openBYVAssemblyComponentPicker(event.player, event.target, core.registry, openComponentSettings);
+  } catch (error) {
+    console.warn(`[Mechanical Systems] BYV assembly inspection failed: ${error.message}`);
+  }
+});
 
 const componentBlocks = [
   ["mechanical_systems:power_source", "mechanical_systems:power_source"],
