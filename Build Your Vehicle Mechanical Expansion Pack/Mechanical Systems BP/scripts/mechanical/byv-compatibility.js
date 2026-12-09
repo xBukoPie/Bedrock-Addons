@@ -72,7 +72,7 @@ export function readBYVIndividualBlockEntity(entity) {
   if (!entity?.isValid || entity.typeId === "rc_bv:block_batch") return null;
   try {
     const originalType = entity.getDynamicProperty("rc_bv:original_type");
-    const inventoryType = entity.getComponent("minecraft:inventory")?.container?.getItem(0)?.typeId;
+    const inventoryType = entity.getComponent?.("minecraft:inventory")?.container?.getItem(0)?.typeId;
     const typeId = typeof originalType === "string" && originalType.length
       ? originalType
       : inventoryType;
