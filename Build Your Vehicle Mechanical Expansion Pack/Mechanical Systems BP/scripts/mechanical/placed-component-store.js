@@ -58,7 +58,7 @@ export function createPlacedComponentRecord(typeId,dimensionId,location,facing) 
   if(!location||!Number.isInteger(location.x)||!Number.isInteger(location.y)||!Number.isInteger(location.z))throw new TypeError("A block location with integer coordinates is required.");
   if(facing!==undefined&&!VALID_FACINGS.has(facing))throw new TypeError("Component facing must be north, east, south, or west.");
   const instanceId=[dimensionId,location.x,location.y,location.z].join("|");
-  return normalizeRecord({instanceId,typeId,dimensionId,location,...(facing===undefined?{}:{facing})});
+  return {instanceId,typeId,dimensionId,location:{x:location.x,y:location.y,z:location.z},...(facing===undefined?{}:{facing})};
 }
 function isValidRecord(record) {
   return Boolean(record&&typeof record.instanceId==="string"&&typeof record.typeId==="string"&&typeof record.dimensionId==="string"&&record.location&&
