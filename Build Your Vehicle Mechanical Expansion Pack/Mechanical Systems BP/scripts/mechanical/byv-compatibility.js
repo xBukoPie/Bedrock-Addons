@@ -71,7 +71,11 @@ export function findBYVBatchEntities(root, maxDepth = 3) {
 export function readBYVIndividualBlockEntity(entity) {
   if (!entity?.isValid || entity.typeId === "rc_bv:block_batch") return null;
   try {
-    const typeId = entity.getDynamicProperty("rc_bv:original_type");
+    const originalType = entity.getDynamicProperty("rc_bv:original_type");
+    const inventoryType = entity.getComponent("minecraft:inventory")?.container?.getItem(0)?.typeId;
+    const typeId = typeof originalType === "string" && originalType.length
+      ? originalType
+      : inventoryType;
     const rawStates = entity.getDynamicProperty("rc_bv:bstates");
     if (typeof typeId !== "string" || !typeId.startsWith("mechanical_systems:")) return null;
     let localStates = {};
