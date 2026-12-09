@@ -1,6 +1,7 @@
 import { ConnectionGraph } from "./connection-graph.js";
 import { createPlacedComponentRecord } from "./placed-component-store.js";
 import { evaluateAssemblyReadiness } from "./assembly-readiness.js";
+import { simulateRotaryDrive } from "./drive-simulation.js";
 
 const FORWARD_NEIGHBORS = Object.freeze([
   Object.freeze({ x: 1, y: 0, z: 0 }),
@@ -84,8 +85,12 @@ export function createInterfaceTestBenchComponent(registry, store) {
         const connections = graph.getConnections();
         const byKind = countByKind(connections);
         const readiness = evaluateAssemblyReadiness(records, graph, event.dimension.id);
+        const simulation = readiness.driveChainReady ? simulateRotaryDrive() : null;
+        const simulationSummary = simulation
+          ? " Drive simulation: " + simulation.status + "; speed " + simulation.speed.toFixed(1) + " game units; delivered torque " + simulation.deliveredTorque.toFixed(1) + " game units."
+          : " Drive simulation: unavailable until power, control, and mechanical links are complete.";
         event.player.sendMessage(
-          `[Mechanical Systems] Current-dimension assembly index: ${placedCount} placed components, ${connections.length} compatible face-adjacent links. Power: ${byKind.power}; mechanical: ${byKind.mechanical}; control: ${byKind.control}; structural: ${byKind.structural}. Drive chain: ${readiness.driveChainReady ? "READY" : "INCOMPLETE"} (power ${readiness.powerConnected ? "OK" : "missing"}, control ${readiness.controlConnected ? "OK" : "missing"}, mechanical ${readiness.mechanicalConnected ? "OK" : "missing"}). This is a topology check only; no power or motion is simulated.`
+          `[Mechanical Systems] Current-dimension assembly index: ${placedCount} placed components, ${connections.length} compatible face-adjacent links. Power: ${byKind.power}; mechanical: ${byKind.mechanical}; control: ${byKind.control}; structural: ${byKind.structural}. Drive chain: ${readiness.driveChainReady ? "READY" : "INCOMPLETE"} (power ${readiness.powerConnected ? "OK" : "missing"}, control ${readiness.controlConnected ? "OK" : "missing"}, mechanical ${readiness.mechanicalConnected ? "OK" : "missing"}).${simulationSummary} This is an abstract game-unit simulation, not physical movement.`
         );
       } catch (error) {
         event.player.sendMessage(`[Mechanical Systems] Assembly inspection failed: ${error.message}`);
