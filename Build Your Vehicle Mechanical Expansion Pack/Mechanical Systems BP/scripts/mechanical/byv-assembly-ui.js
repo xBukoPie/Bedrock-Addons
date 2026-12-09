@@ -45,7 +45,10 @@ export function openBYVAssemblyComponentPicker(player, target, registry, openSet
       const store = createAssemblyEntityStore(entity);
       form.button(
         `${definition.displayName} §8(slot ${cell.slot + 1}, ${cell.x}, ${cell.y}, ${cell.z})`,
-        () => {\n          try { form.close(); } catch {}\n          openSettings(player, record, store);\n        },
+        () => {
+          try { form.close(); } catch {}
+          openSettings(player, record, store);
+        },
         section
       );
       form.spacer(section);
