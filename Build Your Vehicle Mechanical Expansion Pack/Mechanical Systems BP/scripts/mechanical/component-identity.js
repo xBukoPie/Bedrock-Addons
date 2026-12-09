@@ -14,6 +14,14 @@ export function readComponentIdentity(permutation) {
   }
 }
 
+export function readComponentIdentityFromStates(states) {
+  if (!states || typeof states !== "object") return 0;
+  return decodeComponentIdentity(
+    states[HIGH_STATE] ?? states.identity_hi,
+    states[LOW_STATE] ?? states.identity_lo
+  );
+}
+
 export function ensureComponentIdentity(block, configStore, initialConfig = {}) {
   if (!block?.isValid || !block.permutation || typeof block.setPermutation !== "function") {
     throw new TypeError("A valid placed component block is required.");
