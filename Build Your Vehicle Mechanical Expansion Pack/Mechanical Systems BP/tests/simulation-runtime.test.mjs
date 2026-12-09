@@ -76,3 +76,41 @@ test("a motor with power and control but no rotary load can run unloaded", () =>
   assert.equal(state.running, true);
   assert.equal(state.deliveredTorque, 0);
 });
+
+test("saved power output controls whether the motor has sufficient power", () => {
+  const store = new PlacedComponentStore(createFakeWorld());
+  const { registry } = registerCoreComponents();
+  createCompleteAssembly(store);
+  const power = store.getAll().find((record) => record.typeId === "mechanical_systems:power_source");
+  store.updateConfig(power.instanceId, { output: 20 });
+  const runtime = new MechanicalSimulationRuntime(store, registry);
+
+  const state = runtime.tick(0.5)[0];
+  assert.equal(state.powerConnected, true);
+  assert.equal(state.hasPower, false);
+  assert.equal(state.status, "insufficient_power");
+  assert.equal(state.speed, 0);
+});
+
+test("motor speed, device load, and console enable settings affect simulation", () => {
+  const store = new PlacedComponentStore(createFakeWorld());
+  const { registry } = registerCoreComponents();
+  createCompleteAssembly(store);
+  const records = store.getAll();
+  const motor = records.find((record) => record.typeId === "mechanical_systems:rotary_motor");
+  const device = records.find((record) => record.typeId === "mechanical_systems:rotary_device");
+  const console = records.find((record) => record.typeId === "mechanical_systems:control_console");
+  store.updateConfig(motor.instanceId, { ratedSpeed: 16, ratedTorque: 20 });
+  store.updateConfig(device.instanceId, { loadTorque: 15 });
+  const runtime = new MechanicalSimulationRuntime(store, registry);
+
+  const running = runtime.tick(1)[0];
+  assert.equal(running.speed, 16);
+  assert.equal(running.deliveredTorque, 15);
+  assert.equal(running.status, "running");
+
+  store.updateConfig(console.instanceId, { enabled: false });
+  const stopped = runtime.tick(0.5)[0];
+  assert.equal(stopped.status, "stopping");
+  assert.equal(stopped.speed, 1);
+});
