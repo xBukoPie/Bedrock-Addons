@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { simulateRotaryDrive, DEFAULT_DRIVE_PROFILE } from "../scripts/mechanical/drive-simulation.js";
+import { simulateRotaryDrive, stepRotaryDrive, DEFAULT_DRIVE_PROFILE } from "../scripts/mechanical/drive-simulation.js";
 
 test("default drive profile produces a running rotary output", () => {
   const result = simulateRotaryDrive();
@@ -40,4 +40,18 @@ test("invalid numeric values and zero motor demand are rejected", () => {
   assert.throws(() => simulateRotaryDrive({ ...DEFAULT_DRIVE_PROFILE, supply: -1 }), /non-negative/);
   assert.throws(() => simulateRotaryDrive({ ...DEFAULT_DRIVE_PROFILE, demand: 0 }), /greater than zero/);
   assert.throws(() => simulateRotaryDrive({ ...DEFAULT_DRIVE_PROFILE, command: 1.5 }), /between 0 and 1/);
+});
+
+test("stateful stepping ramps speed up and down over time", () => {
+  const starting = stepRotaryDrive({ speed: 0 }, DEFAULT_DRIVE_PROFILE, 0.25);
+  assert.equal(starting.status, "starting");
+  assert.equal(starting.speed, 5);
+
+  const running = stepRotaryDrive(starting, DEFAULT_DRIVE_PROFILE, 0.25);
+  assert.equal(running.status, "running");
+  assert.equal(running.speed, 10);
+
+  const stopping = stepRotaryDrive(running, { ...DEFAULT_DRIVE_PROFILE, command: 0 }, 0.1);
+  assert.equal(stopping.status, "stopping");
+  assert.equal(stopping.speed, 7);
 });
