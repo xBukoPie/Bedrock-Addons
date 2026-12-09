@@ -32,6 +32,6 @@ export function createAssemblyEntityStore(entity) {
   };
 }
 
-function componentKey(cell) {
+export function componentKey(cell) {
   return `${cell.typeId}|${cell.x},${cell.y},${cell.z}`;
 }
