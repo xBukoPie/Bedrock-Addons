@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decodeBYVBatch } from "../scripts/mechanical/byv-compatibility.js";
+import { decodeBYVBatch, findBYVAssemblyEntities, readBYVIndividualBlockEntity } from "../scripts/mechanical/byv-compatibility.js";
 import { createAssemblyEntityStore } from "../scripts/mechanical/assembly-component-store.js";
 import { ComponentConfigStore, encodeComponentIdentity, decodeComponentIdentity } from "../scripts/mechanical/component-config-store.js";
 import { ensureComponentIdentity, readComponentIdentity, readComponentIdentityFromStates } from "../scripts/mechanical/component-identity.js";
@@ -140,4 +140,47 @@ test("component identity allocator rejects invalid settings and exhausts safely"
   const id = store.allocate({});
   assert.throws(() => store.updateConfig(id, { ratedSpeed: Number.NaN }), /finite number or boolean/);
   assert.throws(() => store.getConfig(0), /integer from 1 to 4095/);
+});
+
+test("discovers BYV individual movable components and reads preserved block states", () => {
+  const part = {
+    id: "movable-part",
+    typeId: "rc_bv:movable_block",
+    isValid: true,
+    location: { x: 2, y: 3, z: 4 },
+    getDynamicProperty(key) {
+      if (key === "rc_bv:original_type") return "mechanical_systems:rotary_motor";
+      if (key === "rc_bv:bstates") return JSON.stringify({
+        "mechanical_systems:identity_a": 0,
+        "mechanical_systems:identity_b": 0,
+        "mechanical_systems:identity_c": 7
+      });
+      return undefined;
+    }
+  };
+  const seat = {
+    id: "seat",
+    typeId: "rc_bv:seat",
+    isValid: true,
+    getComponent(id) {
+      return id === "minecraft:rideable" ? { getRiders: () => [part] } : undefined;
+    }
+  };
+  const chassis = {
+    id: "chassis",
+    typeId: "rc_bv:vehicle",
+    isValid: true,
+    getComponent(id) {
+      return id === "minecraft:rideable" ? { getRiders: () => [seat] } : undefined;
+    }
+  };
+  assert.deepEqual(findBYVAssemblyEntities(chassis).map((entity) => entity.id), ["chassis", "seat", "movable-part"]);
+  assert.deepEqual(readBYVIndividualBlockEntity(part), {
+    typeId: "mechanical_systems:rotary_motor",
+    localStates: {
+      "mechanical_systems:identity_a": 0,
+      "mechanical_systems:identity_b": 0,
+      "mechanical_systems:identity_c": 7
+    }
+  });
 });
