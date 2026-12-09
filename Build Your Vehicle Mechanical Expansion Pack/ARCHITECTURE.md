@@ -1,9 +1,8 @@
 # Mechanical Systems Expansion — Architecture
 
 ## Product direction
-A modular mechanical construction expansion for Build Your Vehicle v2.0. Industrial machinery,
-transportation, general contraptions, and fictional military engineering are possible applications
-of the shared mechanical framework.
+A modular mechanical construction expansion for Build Your Vehicle v2.0. The shared framework
+supports industrial machinery, transportation, and general contraptions.
 
 ## Architectural principles
 1. System-first: implement reusable systems before individual machines.
@@ -29,25 +28,37 @@ A connection is valid only when both components exist, named ports exist, kinds 
 channels match, and directions are compatible. A connection is a logical relationship
 only; it does not yet transmit force, energy, or signals.
 
-## Current prototype
-The Behavior Pack contains:
-- A component type registry with four abstract types: Rotary Motor, Rotary Device,
-  Control Console, and Power Source.
-- A connection graph that validates compatible ports and removes dangling connections.
-- An Interface Test Bench custom block. Interacting with it creates a temporary four-node
-  graph and validates power, control, and rotational interface connections.
+## Current in-world component prototype
+The Behavior Pack defines four component types and four corresponding placeable blocks:
+Power Source, Rotary Motor, Rotary Device, and Control Console. Each block registers
+placement, break, and interaction callbacks through the stable Bedrock custom block
+component API.
 
-The test bench confirms that the expansion can register and respond to its own custom
-Bedrock block component. It does not yet represent placed machine components, persist
-assemblies, simulate power, or move blocks/entities. Its graph is rebuilt on every use.
+Placed component identities are stored in a versioned world dynamic property. The index
+survives world restarts and removes entries when the corresponding block-break callback
+runs. The current prototype uses one bounded JSON property; it must be replaced by a
+chunked or otherwise scalable store before large builds are supported.
+
+The graph builder currently treats face-adjacent blocks in the same dimension as potential
+connections. It validates compatible ports and directions. It does not yet account for
+port orientation, connector geometry, or assembly ownership. The Interface Test Bench
+reports the indexed components and compatible links in the current dimension.
+
+## Current limitations
+- No power, torque, rotation, motion, or control signals are simulated.
+- No continuous simulation loop exists.
+- Face adjacency is a temporary connection rule; explicit connector faces and orientation
+  are a future refinement.
+- The persisted component index has a conservative size cap and needs scalable storage.
+- No in-world Minecraft validation has been completed.
 
 ## Next technical milestones
-1. Convert the abstract component types into placed, identifiable in-world components.
-2. Persist component identity and assembly membership safely across world reloads.
-3. Add power demand/supply accounting before attempting motion simulation.
-4. Define a narrow adapter boundary for any future interaction with Build Your Vehicle
+1. Validate block registration, placement, breaking, and persistence in a real Bedrock world.
+2. Replace face-adjacency inference with explicit, oriented connector interfaces.
+3. Introduce persistent assembly identities and safe graph reconstruction.
+4. Add a power supply/demand model before attempting motion simulation.
+5. Define a narrow adapter boundary for any future interaction with Build Your Vehicle
    movable structures, using only documented or explicitly exposed interfaces.
-5. Add motion and control simulation after the above contracts are testable.
 
 ## Compatibility
 - BP depends on the original Build Your Vehicle BP UUID.
@@ -58,6 +69,6 @@ assemblies, simulate power, or move blocks/entities. Its graph is rebuilt on eve
 
 ## Technical constraints
 The target manifest declares Bedrock 1.26.50 and stable `@minecraft/server` 2.10.0.
-The in-world test bench uses the documented stable custom block component registration
-flow. The actual target game build and world loading behavior still require in-world
-validation. No Minecraft playtest has been completed yet.
+Custom block components are registered during `system.beforeEvents.startup`. World
+dynamic properties provide the initial persistent index. The actual target game build,
+world loading, block rendering, and callback behavior still require in-world validation.
