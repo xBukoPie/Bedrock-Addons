@@ -106,14 +106,13 @@ test("component identity is encoded in states carried by BYV localStates", () =>
     "mechanical_systems:identity_b": 0,
     "mechanical_systems:identity_c": 0
   };
+  const createPermutation = (values) => ({
+    getState(key) { return values[key]; },
+    withState(key, value) { return createPermutation({ ...values, [key]: value }); }
+  });
   const block = {
     isValid: true,
-    get permutation() {
-      return {
-        getState(key) { return states[key]; },
-        withState(key, value) { return { ...this, getState: (stateKey) => stateKey === key ? value : states[stateKey], withState: (nextKey, nextValue) => ({ ...states, [key]: value, [nextKey]: nextValue }) }; }
-      };
-    },
+    get permutation() { return createPermutation(states); },
     setPermutation(permutation) {
       states = {
         "mechanical_systems:identity_a": permutation.getState("mechanical_systems:identity_a"),
