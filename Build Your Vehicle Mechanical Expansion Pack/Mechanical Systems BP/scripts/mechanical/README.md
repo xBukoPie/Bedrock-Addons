@@ -18,3 +18,15 @@ or internal state are imported.
 ## Next integration step
 Verify supported Bedrock Script API events and entity/block interfaces for representing
 component instances in-world. Only then connect the graph to Minecraft entities or blocks.
+
+## Automated tests
+
+From this directory, run:
+
+```sh
+npm test
+```
+
+The Node test suite checks registry validation, port compatibility, duplicate connections,
+and graph cleanup. A GitHub Actions workflow is configured to run the suite on changes
+to this behavior pack on the Developments branch.
