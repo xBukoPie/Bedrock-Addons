@@ -1,7 +1,7 @@
 import { ConnectionGraph } from "./connection-graph.js";
 import { createPlacedComponentRecord } from "./placed-component-store.js";
 import { evaluateAssemblyReadiness } from "./assembly-readiness.js";
-import { ensureComponentIdentity, readComponentIdentity } from "./component-identity.js";
+import { ensureComponentIdentity } from "./component-identity.js";
 
 const FORWARD_NEIGHBORS = Object.freeze([
   Object.freeze({x:1,y:0,z:0,face:"east",opposite:"west"}),
@@ -41,7 +41,6 @@ export function createPlacedComponentBlockComponent(typeId,registry,store,config
     onBreak(event) {
       try {
         const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location);
-        const configId=readComponentIdentity(event.block.permutation);
         store.remove(record.instanceId);
         // Keep the stable config record: BYV may recreate this block during disassembly.
       }
