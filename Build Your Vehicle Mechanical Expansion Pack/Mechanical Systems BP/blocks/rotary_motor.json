@@ -8,7 +8,7 @@
       }
     },
     "components": {
-      "minecraft:display_name": "Rotary Motor",
+      "minecraft:display_name": "tile.mechanical_systems:rotary_motor.name",
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
