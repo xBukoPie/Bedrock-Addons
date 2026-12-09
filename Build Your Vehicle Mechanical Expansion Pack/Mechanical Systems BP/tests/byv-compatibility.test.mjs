@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { decodeBYVBatch } from "../scripts/mechanical/byv-compatibility.js";
+import { createAssemblyEntityStore } from "../scripts/mechanical/byv-assembly-ui.js";
 
 const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 function encodeBase64(value, width) {
@@ -57,4 +58,22 @@ test("unknown, malformed, and non-string BYV batch data fails closed", () => {
   assert.deepEqual(decodeBYVBatch(undefined), []);
   assert.deepEqual(decodeBYVBatch("not-json"), []);
   assert.deepEqual(decodeBYVBatch(JSON.stringify({ v: 99, c: "unknown" })), []);
+});
+
+test("assembled component settings persist on the BYV batch entity", () => {
+  const properties = new Map();
+  const fakeBatchEntity = {
+    getDynamicProperty(key) { return properties.get(key); },
+    setDynamicProperty(key, value) {
+      if (value === undefined) properties.delete(key);
+      else properties.set(key, value);
+    }
+  };
+  const key = "mechanical_systems:rotary_motor|1,2,3";
+  const firstStore = createAssemblyEntityStore(fakeBatchEntity);
+  firstStore.updateConfig(key, { ratedSpeed: 18, ratedTorque: 25 });
+
+  // Recreate the adapter around the same entity property bag, as after a reload.
+  const reloadedStore = createAssemblyEntityStore(fakeBatchEntity);
+  assert.deepEqual(reloadedStore.getConfig(key), { ratedSpeed: 18, ratedTorque: 25 });
 });
