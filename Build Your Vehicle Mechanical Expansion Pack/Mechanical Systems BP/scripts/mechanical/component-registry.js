@@ -34,15 +34,23 @@ function validateComponentDefinition(definition) {
     throw new TypeError("Component displayName is required.");
   }
   if (!Array.isArray(definition.ports)) throw new TypeError("Component ports must be an array.");
+
+  const portIds = new Set();
+  for (const port of definition.ports) {
+    if (!port || typeof port.id !== "string" || !/^[a-z0-9_]+$/.test(port.id)) {
+      throw new TypeError("Every port needs a simple, unique id.");
+    }
+    if (portIds.has(port.id)) throw new Error(`Duplicate port id: ${port.id}`);
+    portIds.add(port.id);
+  }
 }
 
 function normalizePort(port) {
   const kinds = new Set(["mechanical", "power", "control", "structural"]);
   const directions = new Set(["input", "output", "bidirectional"]);
-  if (!port || typeof port.id !== "string" || !/^[a-z0-9_]+$/.test(port.id)) {
-    throw new TypeError("Every port needs a simple, unique id.");
-  }
   if (!kinds.has(port.kind)) throw new TypeError(`Unsupported port kind: ${port.kind}`);
   if (!directions.has(port.direction)) throw new TypeError(`Unsupported port direction: ${port.direction}`);
-  return Object.freeze({id:port.id,kind:port.kind,direction:port.direction,channel:port.channel ?? "default"});
+  const channel = port.channel ?? "default";
+  if (typeof channel !== "string" || channel.length === 0) throw new TypeError("Port channel must be a non-empty string.");
+  return Object.freeze({id:port.id,kind:port.kind,direction:port.direction,channel});
 }
