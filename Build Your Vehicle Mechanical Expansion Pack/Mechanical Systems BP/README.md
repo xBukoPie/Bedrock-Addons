@@ -2,27 +2,37 @@
 
 Behavior Pack for the Build Your Vehicle Mechanical Expansion Pack.
 
-## Current prototype
+## Placed mechanical components
 
-The pack registers four reusable component definitions and validates compatible logical connections between their ports. It also adds an **Interface Test Bench** block. Interact with the block in a Bedrock world to run an in-world interface test:
+The first in-world component set contains four separate blocks:
 
-- Power Source → Rotary Motor (power)
-- Control Console → Rotary Motor (control)
-- Rotary Motor → Rotary Device (rotation)
+- **Power Source** — provides a power output interface.
+- **Rotary Motor** — accepts power and control inputs and exposes a rotational mechanical output.
+- **Rotary Device** — accepts a rotational mechanical input.
+- **Control Console** — exposes a command control output.
 
-The test builds a temporary graph and reports the result to the interacting player. It validates custom block-component registration, the interaction callback, component registration, and connection compatibility.
+Place components so their blocks touch face-to-face. Adjacent compatible ports are automatically represented as logical links. Interacting with a component reports its adjacent component count and link types.
 
-This is deliberately not a physics or power simulation. No force, energy, rotation, or control signal is transmitted yet. The test graph is recreated on each interaction and is not persisted.
+The **Interface Test Bench** inspects all indexed components in the current dimension and reports total component and connection counts.
 
-## Obtaining the test block
-
-Use the following command in a world with this behavior pack enabled:
+## Obtaining the blocks
 
 ```mcfunction
+/give @s mechanical_systems:power_source
+/give @s mechanical_systems:rotary_motor
+/give @s mechanical_systems:rotary_device
+/give @s mechanical_systems:control_console
 /give @s mechanical_systems:interface_test_bench
 ```
 
-Place the block and interact with it.
+## Current behavior and limitations
+
+- Component placements are indexed using a versioned world dynamic property, so the index survives world restarts.
+- Breaking a component removes its entry from the index.
+- The current connection rule is face adjacency. Port orientation and connector geometry are not modeled yet.
+- The index is deliberately bounded by the Bedrock world dynamic-property string limit. A chunked storage backend will be needed before scaling to large builds.
+- Links are logical only. No power, torque, rotation, motion, or control signals are simulated.
+- The graph is rebuilt from the persisted component index when inspected; it is not yet a continuously running machine simulation.
 
 ## Tests
 
@@ -36,4 +46,4 @@ The tests use Node's built-in test runner and do not require Minecraft to be ins
 
 ## Compatibility boundary
 
-This pack depends on the original Build Your Vehicle behavior pack but does not modify its files or assume access to private runtime APIs. The test bench currently uses only the expansion's own registry, graph, and documented Bedrock custom block component API.
+This pack depends on the original Build Your Vehicle behavior pack but does not modify its files or assume access to private runtime APIs. The placed blocks and their persistence are owned by this expansion.
