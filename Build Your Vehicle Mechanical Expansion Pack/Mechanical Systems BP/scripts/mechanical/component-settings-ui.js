@@ -38,7 +38,7 @@ export function openComponentSettings(player, record, store) {
   }
 
   try {
-    const config = store.getConfig(record.instanceId);
+    const config = store.getConfig(record.configId ?? record.instanceId);
     const form = new CustomForm(player, `§l§9${definition.title}`);
     const section = { visible: new ObservableBoolean(true) };
 
@@ -59,7 +59,7 @@ export function openComponentSettings(player, record, store) {
         const next = Math.round(Number(value.getData()) / field.step) * field.step;
         if (next === previous) return;
         previous = next;
-        saveSetting(player, store, record.instanceId, { [field.key]: next });
+        saveSetting(player, store, record.configId ?? record.instanceId, { [field.key]: next });
       });
       form.slider(
         `${field.label} §8(${config[field.key] ?? field.initial}${field.suffix})`,
