@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:thruster"},"tags":["crafting_table"],"pattern":["CFC","CGC","CCC"],"key":{"C":{"item":"minecraft:copper_ingot"},"G":{"item":"minecraft:gunpowder"},"F":{"item":"minecraft:flint_and_steel"}},"result":{"item":"rc_bv:thruster","count":1}}}

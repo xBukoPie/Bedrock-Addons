@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:leg_hinge"},"tags":["crafting_table"],"pattern":["B","I"],"key":{"B":{"item":"minecraft:iron_block"},"I":{"item":"minecraft:iron_ingot"}},"result":{"item":"rc_bv:leg_hinge","count":2}}}

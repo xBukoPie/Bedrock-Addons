@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:rudder"},"tags":["crafting_table"],"pattern":[" C","PP","PP"],"key":{"C":{"item":"minecraft:copper_ingot"},"P":{"tag":"minecraft:planks"}},"result":{"item":"rc_bv:rudder","count":1}}}

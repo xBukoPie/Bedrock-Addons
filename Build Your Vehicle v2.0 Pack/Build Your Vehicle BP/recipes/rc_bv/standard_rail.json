@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:standard_rail"},"tags":["crafting_table"],"pattern":["IPI","IPI","IPI"],"key":{"I":{"item":"minecraft:iron_ingot"},"P":{"tag":"minecraft:planks"}},"result":{"item":"rc_bv:standard_rail","count":16}}}

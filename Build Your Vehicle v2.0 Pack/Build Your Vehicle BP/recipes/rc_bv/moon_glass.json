@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_furnace":{"description":{"identifier":"rc_bv:moon_glass"},"tags":["furnace"],"input":"rc_bv:regolith_dust","output":"minecraft:glass"}}

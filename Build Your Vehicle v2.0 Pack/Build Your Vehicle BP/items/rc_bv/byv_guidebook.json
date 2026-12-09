@@ -1,0 +1,1 @@
+{"format_version":"1.26.0","minecraft:item":{"description":{"identifier":"rc_bv:byv_guidebook","menu_category":{"category":"items"}},"components":{"minecraft:icon":"rc_bv:byv_guidebook","minecraft:max_stack_size":1,"minecraft:hand_equipped":false,"minecraft:display_name":{"value":"item.rc_bv:byv_guidebook"}}}}

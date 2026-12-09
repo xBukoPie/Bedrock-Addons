@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.rc_bv.car.sound_loop_a":{"loop":true,"animation_length":0.42,"sound_effects":{"0.0":{"effect":"car_loop"}}},"animation.rc_bv.car.sound_loop_b":{"loop":true,"animation_length":0.42,"sound_effects":{"0.21":{"effect":"car_loop_b"}}}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:woodcutter"},"tags":["crafting_table"],"pattern":[" I ","CCC","IRI"],"key":{"I":{"item":"minecraft:iron_ingot"},"C":{"item":"minecraft:copper_ingot"},"R":{"item":"minecraft:redstone"}},"result":{"item":"rc_bv:woodcutter","count":1}}}

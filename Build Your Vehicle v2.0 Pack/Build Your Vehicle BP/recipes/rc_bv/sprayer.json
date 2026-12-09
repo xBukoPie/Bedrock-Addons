@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:sprayer"},"tags":["crafting_table"],"pattern":["CBC","CRC"," C "],"key":{"B":{"item":"minecraft:bucket"},"C":{"item":"minecraft:copper_ingot"},"R":{"item":"minecraft:redstone"}},"result":{"item":"rc_bv:sprayer","count":1}}}

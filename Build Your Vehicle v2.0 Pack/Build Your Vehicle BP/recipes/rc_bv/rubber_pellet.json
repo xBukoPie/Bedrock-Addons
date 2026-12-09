@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_shapeless":{"description":{"identifier":"rc_bv:rubber_pellet"},"tags":["crafting_table"],"ingredients":[{"tag":"minecraft:coals"},{"item":"minecraft:slime_ball"},{"item":"minecraft:slime_ball"},{"item":"minecraft:slime_ball"},{"item":"minecraft:slime_ball"}],"result":{"item":"rc_bv:rubber_pellet","count":16}}}

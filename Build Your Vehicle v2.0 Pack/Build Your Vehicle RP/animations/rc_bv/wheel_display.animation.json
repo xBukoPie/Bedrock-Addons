@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.rc_bv.wheel_display.facing":{"loop":true,"bones":{"blockOffset":{"position":[0,-8,"v.dz_off"]},"wheelFacing":{"rotation":[0,"q.property('rc_bv:face_yaw')",0]},"wheelSpin":{"scale":"q.property('rc_bv:wheel_size')"},"axis":{"rotation":[0,"q.property('rc_bv:face_yaw')",0]}}}}}

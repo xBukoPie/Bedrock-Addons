@@ -1,0 +1,1 @@
+{"format_version":"1.26.0","minecraft:item":{"description":{"identifier":"rc_bv:blueprint_tractor","menu_category":{"category":"items"}},"components":{"minecraft:icon":"rc_bv:blueprint","minecraft:max_stack_size":1,"minecraft:display_name":{"value":"item.rc_bv:blueprint_tractor"}}}}

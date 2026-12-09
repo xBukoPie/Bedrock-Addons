@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_shapeless":{"description":{"identifier":"rc_bv:blueprint"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:paper"},{"item":"minecraft:blue_dye"}],"result":{"item":"rc_bv:blueprint","count":1}}}

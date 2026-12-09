@@ -1,0 +1,1 @@
+{"format_version":"1.21.90","minecraft:fog_settings":{"description":{"identifier":"rc_bv:fog_moon_r8"},"distance":{"air":{"fog_start":36.0,"fog_end":120.0,"fog_color":"#2b2d3a","render_distance_type":"fixed"}},"volumetric":{"density":{"air":{"max_density":0.0,"uniform":true}},"media_coefficients":{"air":{"scattering":[0.0,0.0,0.0],"absorption":[0.0,0.0,0.0]}}}}}

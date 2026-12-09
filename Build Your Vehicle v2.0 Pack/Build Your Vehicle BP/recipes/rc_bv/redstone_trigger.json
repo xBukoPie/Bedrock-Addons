@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:redstone_trigger"},"tags":["crafting_table"],"pattern":["RTR","CCC"],"key":{"R":{"item":"minecraft:redstone"},"T":{"item":"minecraft:redstone_torch"},"C":{"item":"minecraft:copper_ingot"}},"result":{"item":"rc_bv:redstone_trigger","count":1}}}

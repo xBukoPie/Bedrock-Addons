@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:light_bulb"},"tags":["crafting_table"],"pattern":[" G ","GTG","CRC"],"key":{"G":{"item":"minecraft:glass"},"T":{"item":"minecraft:torch"},"C":{"item":"minecraft:copper_ingot"},"R":{"item":"minecraft:redstone"}},"result":{"item":"rc_bv:light_bulb","count":4}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","animations":{"animation.rc_bv.bogie_display.pose":{"loop":true,"bones":{"bogie_root":{"rotation":[0,"q.property('rc_bv:yaw')",0]},"bogie_gear":{"position":[0,"-16 * q.property('rc_bv:drop')",0]},"bogie_pillar":{"scale":[1,"q.property('rc_bv:drop')",1]}}}}}

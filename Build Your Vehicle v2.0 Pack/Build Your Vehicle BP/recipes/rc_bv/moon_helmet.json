@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:moon_helmet"},"tags":["crafting_table"],"pattern":["GGG","I I"],"key":{"G":{"item":"minecraft:glass"},"I":{"item":"minecraft:iron_ingot"}},"result":{"item":"rc_bv:moon_helmet","count":1}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_shapeless":{"description":{"identifier":"rc_bv:honey_glue"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:honeycomb"},{"item":"minecraft:honey_bottle"}],"result":{"item":"rc_bv:honey_glue","count":1}}}

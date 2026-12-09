@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_shapeless":{"description":{"identifier":"rc_bv:byv_guidebook"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:book"},{"item":"minecraft:iron_ingot"}],"result":{"item":"rc_bv:byv_guidebook","count":1}}}

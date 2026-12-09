@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.rc_bv.moon_helmet":{"geometry":"Geometry.rc_helmet","materials":[{"*":"Material.rc_helmet"}],"textures":["Texture.rc_helmet"]}}}

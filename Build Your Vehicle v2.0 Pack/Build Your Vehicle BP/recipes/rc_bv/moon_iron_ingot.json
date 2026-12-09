@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_furnace":{"description":{"identifier":"rc_bv:moon_iron_ingot"},"tags":["furnace","blast_furnace"],"input":"rc_bv:lunar_iron_ore","output":"minecraft:iron_ingot"}}

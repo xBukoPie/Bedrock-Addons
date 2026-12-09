@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:passenger_seat"},"tags":["crafting_table"],"pattern":["IWI","IDI"],"key":{"W":{"tag":"minecraft:wool"},"I":{"item":"minecraft:iron_ingot"},"D":{"item":"minecraft:red_dye"}},"result":{"item":"rc_bv:passenger_seat","count":2}}}

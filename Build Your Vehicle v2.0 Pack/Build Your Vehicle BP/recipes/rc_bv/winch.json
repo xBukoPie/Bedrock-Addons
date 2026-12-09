@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:winch"},"tags":["crafting_table"],"pattern":["CHC","CHC","CRC"],"key":{"C":{"item":"minecraft:copper_ingot"},"H":{"item":"minecraft:iron_chain"},"R":{"item":"minecraft:redstone"}},"result":{"item":"rc_bv:winch","count":1}}}

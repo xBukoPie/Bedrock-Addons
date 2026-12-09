@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:attachable":{"description":{"identifier":"rc_bv:moon_helmet","materials":{"default":"rc_bv_moon_helmet"},"textures":{"default":"textures/rc_bv/common/moon/entity/moon_helmet"},"geometry":{"default":"geometry.rc_bv.moon_helmet.player"},"render_controllers":["controller.render.rc_bv.moon_helmet_item"]}}}

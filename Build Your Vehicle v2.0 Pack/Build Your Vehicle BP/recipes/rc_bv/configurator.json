@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:configurator"},"tags":["crafting_table"],"pattern":["BLB","ICI"," I "],"key":{"B":{"item":"minecraft:light_blue_dye"},"L":{"item":"minecraft:redstone"},"I":{"item":"minecraft:iron_ingot"},"C":{"item":"minecraft:copper_ingot"}},"result":{"item":"rc_bv:configurator","count":1}}}

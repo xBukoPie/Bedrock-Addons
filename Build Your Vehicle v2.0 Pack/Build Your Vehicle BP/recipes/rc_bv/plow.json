@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:plow"},"tags":["crafting_table"],"pattern":["CCC","CRC","H H"],"key":{"H":{"item":"minecraft:iron_hoe"},"C":{"item":"minecraft:copper_ingot"},"R":{"item":"minecraft:redstone"}},"result":{"item":"rc_bv:plow","count":1}}}

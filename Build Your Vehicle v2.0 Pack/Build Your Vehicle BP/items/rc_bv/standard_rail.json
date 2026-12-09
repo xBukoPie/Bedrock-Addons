@@ -1,0 +1,1 @@
+{"format_version":"1.21.100","minecraft:item":{"description":{"identifier":"rc_bv:standard_rail","menu_category":{"category":"items"}},"components":{"minecraft:icon":"rc_bv:standard_rail","minecraft:display_name":{"value":"item.rc_bv:standard_rail"},"minecraft:max_stack_size":64,"rc_bv:track_placer":{}}}}

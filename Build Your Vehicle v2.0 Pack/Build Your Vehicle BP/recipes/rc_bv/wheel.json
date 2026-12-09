@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:recipe_shaped":{"description":{"identifier":"rc_bv:wheel"},"tags":["crafting_table"],"pattern":["RRR","RIR","RRR"],"key":{"R":{"item":"rc_bv:rubber_pellet"},"I":{"item":"minecraft:iron_ingot"}},"result":{"item":"rc_bv:wheel","count":1}}}

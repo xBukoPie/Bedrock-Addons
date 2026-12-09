@@ -1,0 +1,1 @@
+{"format_version":"1.26.0","minecraft:item":{"description":{"identifier":"rc_bv:honey_glue","menu_category":{"category":"items"}},"components":{"minecraft:icon":"rc_bv:honey_glue","minecraft:max_stack_size":1,"minecraft:hand_equipped":false,"rc_bv:use_on":{},"minecraft:display_name":{"value":"item.rc_bv:honey_glue"}}}}

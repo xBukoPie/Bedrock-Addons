@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:recipe_shapeless":{"description":{"identifier":"rc_bv:horn"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:gold_ingot"},{"item":"rc_bv:rubber_pellet"},{"item":"minecraft:redstone"}],"result":{"item":"rc_bv:horn","count":1}}}
