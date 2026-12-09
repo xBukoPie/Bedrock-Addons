@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { decodeBYVBatch } from "../scripts/mechanical/byv-compatibility.js";
-import { createAssemblyEntityStore } from "../scripts/mechanical/byv-assembly-ui.js";
+import { createAssemblyEntityStore } from "../scripts/mechanical/assembly-component-store.js";
 
 const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 function encodeBase64(value, width) {
