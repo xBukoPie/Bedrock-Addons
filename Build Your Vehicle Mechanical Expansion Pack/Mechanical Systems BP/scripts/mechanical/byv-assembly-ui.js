@@ -45,7 +45,7 @@ export function openBYVAssemblyComponentPicker(player, target, registry, openSet
       const store = createAssemblyEntityStore(entity);
       form.button(
         `${definition.displayName} §8(slot ${cell.slot + 1}, ${cell.x}, ${cell.y}, ${cell.z})`,
-        () => openSettings(player, record, store),
+        () => {\n          try { form.close(); } catch {}\n          openSettings(player, record, store);\n        },
         section
       );
       form.spacer(section);
@@ -70,7 +70,7 @@ export function openBYVAssemblyComponentPicker(player, target, registry, openSet
  * survive ordinary world saves; the key is based on the cell's local position
  * and type, not its transient runtime entity ID or display slot.
  */
-function createAssemblyEntityStore(entity) {
+export function createAssemblyEntityStore(entity) {
   const read = () => {
     try {
       const raw = entity.getDynamicProperty("mechanical_systems:assembly_configs");
