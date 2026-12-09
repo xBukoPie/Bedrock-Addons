@@ -86,7 +86,7 @@ export function createInterfaceTestBenchComponent(registry, store) {
         const connections = graph.getConnections();
         const byKind = countByKind(connections);
         event.player.sendMessage(
-          `[Mechanical Systems] Nearby assembly index: ${placedCount} placed components, ${connections.length} compatible face-adjacent links. Power: ${byKind.power}; mechanical: ${byKind.mechanical}; control: ${byKind.control}; structural: ${byKind.structural}. Links are logical only; no power or motion is simulated.`
+          `[Mechanical Systems] Current-dimension assembly index: ${placedCount} placed components, ${connections.length} compatible face-adjacent links. Power: ${byKind.power}; mechanical: ${byKind.mechanical}; control: ${byKind.control}; structural: ${byKind.structural}. Links are logical only; no power or motion is simulated.`
         );
       } catch (error) {
         event.player.sendMessage(`[Mechanical Systems] Assembly inspection failed: ${error.message}`);
