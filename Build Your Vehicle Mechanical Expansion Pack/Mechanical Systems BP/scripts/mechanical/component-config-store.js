@@ -1,5 +1,5 @@
-const PROPERTY_KEY = "mechanical_systems:component_configs";
-const MAX_PROPERTY_LENGTH = 30000;
+const PROPERTY_PREFIX = "mechanical_systems:component_config:";
+const NEXT_ID_PROPERTY = "mechanical_systems:next_component_identity";
 const MAX_ID = 4095;
 
 export class ComponentConfigStore {
@@ -12,71 +12,52 @@ export class ComponentConfigStore {
   }
 
   allocate(defaults = {}) {
-    const data = this.#read();
-    let candidate = data.nextId;
+    let candidate = this.#world.getDynamicProperty(NEXT_ID_PROPERTY);
+    if (!Number.isInteger(candidate) || candidate < 1 || candidate > MAX_ID) candidate = 1;
+
     for (let attempts = 0; attempts < MAX_ID; attempts++) {
-      if (!Number.isInteger(candidate) || candidate < 1 || candidate > MAX_ID) candidate = 1;
-      if (!Object.hasOwn(data.configs, String(candidate))) break;
-      candidate++;
+      const key = propertyKey(candidate);
+      if (this.#world.getDynamicProperty(key) === undefined) {
+        this.#world.setDynamicProperty(key, JSON.stringify(validateConfig(defaults)));
+        this.#world.setDynamicProperty(NEXT_ID_PROPERTY, candidate === MAX_ID ? 1 : candidate + 1);
+        return candidate;
+      }
+      candidate = candidate === MAX_ID ? 1 : candidate + 1;
     }
-    if (Object.hasOwn(data.configs, String(candidate))) {
-      throw new Error("No free component identity slots remain.");
-    }
-    data.configs[String(candidate)] = validateConfig(defaults);
-    data.nextId = candidate === MAX_ID ? 1 : candidate + 1;
-    this.#write(data);
-    return candidate;
+    throw new Error("No free component identity slots remain.");
   }
 
   getConfig(id, defaults = {}) {
-    const key = normalizeId(id);
-    const data = this.#read();
-    return Object.freeze({ ...defaults, ...(data.configs[key] ?? {}) });
+    const stored = this.#read(id);
+    return Object.freeze({ ...defaults, ...stored });
   }
 
   updateConfig(id, patch) {
-    const key = normalizeId(id);
-    const data = this.#read();
-    if (!Object.hasOwn(data.configs, key)) throw new Error("The component identity is not registered.");
-    const validated = validateConfig(patch);
-    data.configs[key] = { ...data.configs[key], ...validated };
-    this.#write(data);
-    return Object.freeze({ ...data.configs[key] });
+    const current = this.#read(id);
+    if (current === null) throw new Error("The component identity is not registered.");
+    const updated = { ...current, ...validateConfig(patch) };
+    this.#world.setDynamicProperty(propertyKey(id), JSON.stringify(updated));
+    return Object.freeze({ ...updated });
   }
 
   has(id) {
-    const key = normalizeId(id);
-    return Object.hasOwn(this.#read().configs, key);
+    return this.#world.getDynamicProperty(propertyKey(id)) !== undefined;
   }
 
   remove(id) {
-    const key = normalizeId(id);
-    const data = this.#read();
-    if (!Object.hasOwn(data.configs, key)) return false;
-    delete data.configs[key];
-    this.#write(data);
+    const key = propertyKey(id);
+    if (this.#world.getDynamicProperty(key) === undefined) return false;
+    this.#world.setDynamicProperty(key, undefined);
     return true;
   }
 
-  #read() {
-    const raw = this.#world.getDynamicProperty(PROPERTY_KEY);
-    if (raw === undefined) return { version: 1, nextId: 1, configs: {} };
+  #read(id) {
+    const raw = this.#world.getDynamicProperty(propertyKey(id));
+    if (raw === undefined) return null;
     if (typeof raw !== "string") throw new Error("Component config storage has an unexpected data type.");
     let parsed;
     try { parsed = JSON.parse(raw); } catch { throw new Error("Component config storage contains invalid JSON."); }
-    if (!parsed || parsed.version !== 1 || !Number.isInteger(parsed.nextId) ||
-        !parsed.configs || typeof parsed.configs !== "object" || Array.isArray(parsed.configs)) {
-      throw new Error("Component config storage has an unsupported format.");
-    }
-    return parsed;
-  }
-
-  #write(data) {
-    const serialized = JSON.stringify(data);
-    if (serialized.length > MAX_PROPERTY_LENGTH) {
-      throw new Error("Component config storage is full. Remove unused component records before adding more.");
-    }
-    this.#world.setDynamicProperty(PROPERTY_KEY, serialized);
+    return validateConfig(parsed);
   }
 }
 
@@ -89,6 +70,10 @@ export function encodeComponentIdentity(id) {
 export function decodeComponentIdentity(a, b, c) {
   if (![a, b, c].every((value) => Number.isInteger(value) && value >= 0 && value <= 15)) return 0;
   return a * 256 + b * 16 + c;
+}
+
+function propertyKey(id) {
+  return PROPERTY_PREFIX + normalizeId(id);
 }
 
 function normalizeId(id) {
