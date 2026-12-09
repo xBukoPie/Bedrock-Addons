@@ -80,6 +80,31 @@ test("assembled component settings persist on the BYV batch entity", () => {
   assert.deepEqual(reloadedStore.getConfig(key), { ratedSpeed: 18, ratedTorque: 25 });
 });
 
+test("reads expansion block type from BYV's carried inventory when original_type is absent", () => {
+  const entity = {
+    isValid: true,
+    typeId: "rc_bv:movable_block",
+    getDynamicProperty(key) {
+      return key === "rc_bv:bstates"
+        ? JSON.stringify({ "mechanical_systems:identity_a": 0, "mechanical_systems:identity_b": 0, "mechanical_systems:identity_c": 9 })
+        : undefined;
+    },
+    getComponent(id) {
+      return id === "minecraft:inventory"
+        ? { container: { getItem: () => ({ typeId: "mechanical_systems:power_source" }) } }
+        : undefined;
+    }
+  };
+  assert.deepEqual(readBYVIndividualBlockEntity(entity), {
+    typeId: "mechanical_systems:power_source",
+    localStates: {
+      "mechanical_systems:identity_a": 0,
+      "mechanical_systems:identity_b": 0,
+      "mechanical_systems:identity_c": 9
+    }
+  });
+});
+
 test("stable component identity survives config-store reconstruction", () => {
   const properties = new Map();
   const world = {
