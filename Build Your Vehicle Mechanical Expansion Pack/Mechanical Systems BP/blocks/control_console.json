@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "observer",
+          "texture": "lapis_block",
           "render_method": "opaque"
         }
       },
