@@ -2,6 +2,7 @@ import { system, world } from "@minecraft/server";
 import { registerCoreComponents } from "./mechanical/core-components.js";
 import { PlacedComponentStore } from "./mechanical/placed-component-store.js";
 import { MechanicalSimulationRuntime } from "./mechanical/simulation-runtime.js";
+import { openComponentSettings } from "./mechanical/component-settings-ui.js";
 import {
   createInterfaceTestBenchComponent,
   createPlacedComponentBlockComponent
@@ -27,7 +28,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   for (const [componentId, typeId] of componentBlocks) {
     blockComponentRegistry.registerCustomComponent(
       componentId,
-      createPlacedComponentBlockComponent(typeId, core.registry, placedComponentStore)
+      createPlacedComponentBlockComponent(typeId, core.registry, placedComponentStore, openComponentSettings)
     );
   }
 
