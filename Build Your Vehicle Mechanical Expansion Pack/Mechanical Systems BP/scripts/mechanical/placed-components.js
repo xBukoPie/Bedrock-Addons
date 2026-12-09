@@ -1,5 +1,6 @@
 import { ConnectionGraph } from "./connection-graph.js";
 import { createPlacedComponentRecord } from "./placed-component-store.js";
+import { evaluateAssemblyReadiness } from "./assembly-readiness.js";
 
 const FORWARD_NEIGHBORS = Object.freeze([
   Object.freeze({ x: 1, y: 0, z: 0 }),
@@ -78,11 +79,13 @@ export function createInterfaceTestBenchComponent(registry, store) {
     onPlayerInteract(event) {
       if (!event.player) return;
       try {
-        const { graph, placedCount } = buildPlacedComponentGraph(store.getAll(), registry, event.dimension.id);
+        const records = store.getAll();
+        const { graph, placedCount } = buildPlacedComponentGraph(records, registry, event.dimension.id);
         const connections = graph.getConnections();
         const byKind = countByKind(connections);
+        const readiness = evaluateAssemblyReadiness(records, graph, event.dimension.id);
         event.player.sendMessage(
-          `[Mechanical Systems] Current-dimension assembly index: ${placedCount} placed components, ${connections.length} compatible face-adjacent links. Power: ${byKind.power}; mechanical: ${byKind.mechanical}; control: ${byKind.control}; structural: ${byKind.structural}. Links are logical only; no power or motion is simulated.`
+          `[Mechanical Systems] Current-dimension assembly index: ${placedCount} placed components, ${connections.length} compatible face-adjacent links. Power: ${byKind.power}; mechanical: ${byKind.mechanical}; control: ${byKind.control}; structural: ${byKind.structural}. Drive chain: ${readiness.driveChainReady ? "READY" : "INCOMPLETE"} (power ${readiness.powerConnected ? "OK" : "missing"}, control ${readiness.controlConnected ? "OK" : "missing"}, mechanical ${readiness.mechanicalConnected ? "OK" : "missing"}). This is a topology check only; no power or motion is simulated.`
         );
       } catch (error) {
         event.player.sendMessage(`[Mechanical Systems] Assembly inspection failed: ${error.message}`);
