@@ -83,8 +83,16 @@ export function createInterfaceTestBenchComponent(registry, store, simulationRun
         const { graph, placedCount } = buildPlacedComponentGraph(records, registry, event.dimension.id);
         const connections = graph.getConnections();
         const byKind = countByKind(connections);
-        const readiness = evaluateAssemblyReadiness(records, graph, event.dimension.id);
         const runtimeStates = simulationRuntime?.getStatesForDimension(event.dimension.id) ?? [];
+        const fallbackReadiness = evaluateAssemblyReadiness(records, graph, event.dimension.id);
+        const readiness = runtimeStates.length
+          ? {
+              powerConnected: runtimeStates.some((state) => state.hasPower),
+              controlConnected: runtimeStates.some((state) => state.hasControl),
+              mechanicalConnected: runtimeStates.some((state) => state.hasDevice),
+              driveChainReady: runtimeStates.some((state) => state.complete)
+            }
+          : fallbackReadiness;
         const simulationSummary = runtimeStates.length
           ? " Live drive states: " + runtimeStates.map((state, index) => `motor ${index + 1} ${state.status}, speed ${state.speed.toFixed(1)} game units, delivered torque ${state.deliveredTorque.toFixed(1)} game units`).join("; ") + "."
           : " Live drive states: waiting for the next simulation tick or no motors are placed.";
