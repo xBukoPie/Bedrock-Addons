@@ -74,7 +74,8 @@ export class MechanicalSimulationRuntime {
           controlConnected,
           mechanicalConnected,
           complete,
-          ...state
+          ...state,
+          hasControl: state.hasCommand
         }));
         snapshots.push(this.#states.get(motor.instanceId));
       }
