@@ -16,7 +16,8 @@ export function openBYVAssemblyComponentPicker(player, target, registry, configS
     for (const cell of readBYVBatchEntity(entity)) {
       if (!registry.has(cell.typeId)) continue;
       const definition = registry.get(cell.typeId);
-      const configId = readComponentIdentityFromStates(cell.localStates);\n      entries.push({ entity, cell, definition, configId: configId && configStore.has(configId) ? configId : 0 });
+      const configId = readComponentIdentityFromStates(cell.localStates);
+      entries.push({ entity, cell, definition, configId: configId && configStore.has(configId) ? configId : 0 });
     }
   }
   if (!entries.length) return false;
@@ -40,7 +41,8 @@ export function openBYVAssemblyComponentPicker(player, target, registry, configS
         dimensionId: target.dimension?.id ?? entity.dimension?.id ?? "unknown",
         location: { x: Math.floor(entity.location.x), y: Math.floor(entity.location.y), z: Math.floor(entity.location.z) },
         facing: "north",
-        assembly: true,\n        configId: entry.configId || undefined,
+        assembly: true,
+        configId: entry.configId || undefined,
         assemblySlot: cell.slot,
         localPosition: { x: cell.x, y: cell.y, z: cell.z }
       };
