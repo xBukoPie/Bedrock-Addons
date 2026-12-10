@@ -4,6 +4,7 @@ import { PlacedComponentStore } from "./mechanical/placed-component-store.js";
 import { MechanicalSimulationRuntime } from "./mechanical/simulation-runtime.js";
 import { openComponentSettings } from "./mechanical/component-settings-ui.js";
 import { openBYVAssemblyComponentPicker } from "./mechanical/byv-assembly-ui.js";
+import { ComponentConfigStore } from "./mechanical/component-config-store.js";
 import {
   createInterfaceTestBenchComponent,
   createPlacedComponentBlockComponent
@@ -11,12 +12,31 @@ import {
 
 const core = registerCoreComponents();
 const placedComponentStore = new PlacedComponentStore(world);
+const componentConfigStore = new ComponentConfigStore(world);
+
+function openSettingsForComponent(player, record, fallbackStore) {
+  if (!record.configId) {
+    openComponentSettings(player, record, fallbackStore);
+    return;
+  }
+  const store = {
+    getConfig(_instanceId, defaults = {}) {
+      return componentConfigStore.getConfig(record.configId, defaults);
+    },
+    updateConfig(_instanceId, patch) {
+      const updated = componentConfigStore.updateConfig(record.configId, patch);
+      if (!record.assembly) placedComponentStore.updateConfig(record.instanceId, patch);
+      return updated;
+    }
+  };
+  openComponentSettings(player, record, store);
+}
 const simulationRuntime = new MechanicalSimulationRuntime(placedComponentStore, core.registry);
 
 world.afterEvents.playerInteractWithEntity.subscribe((event) => {
   if (!event.player || !event.target) return;
   try {
-    openBYVAssemblyComponentPicker(event.player, event.target, core.registry, openComponentSettings);
+    openBYVAssemblyComponentPicker(event.player, event.target, core.registry, componentConfigStore, openSettingsForComponent);
   } catch (error) {
     console.warn(`[Mechanical Systems] BYV assembly inspection failed: ${error.message}`);
   }
@@ -38,7 +58,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   for (const [componentId, typeId] of componentBlocks) {
     blockComponentRegistry.registerCustomComponent(
       componentId,
-      createPlacedComponentBlockComponent(typeId, core.registry, placedComponentStore, openComponentSettings)
+      createPlacedComponentBlockComponent(typeId, core.registry, placedComponentStore, componentConfigStore, openSettingsForComponent)
     );
   }
 

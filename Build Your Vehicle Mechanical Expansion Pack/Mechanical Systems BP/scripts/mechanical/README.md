@@ -54,8 +54,7 @@ Developments branch.
 
 Interacting with a configurable component opens a Build Your Vehicle-style custom form.
 The expansion uses the same `@minecraft/server-ui` custom-form and observable-control
-pattern as the original pack. Values save as the player changes them and persist per
-placed block in the expansion's world dynamic-property store.
+pattern as the original pack. Values save as the player changes the controls.
 
 | Component | Setting | Range | Default |
 | --- | --- | ---: | ---: |
@@ -68,26 +67,30 @@ placed block in the expansion's world dynamic-property store.
 All values are abstract game units, not real-world engineering specifications.
 The test bench remains an inspection tool and does not need a settings form.
 
-Settings are currently keyed to the component's world placement record. This persists across ordinary world saves and placement-record refreshes, but it does not yet follow a component into a ByV physics assembly. That requires a supported way to map ByV's assembled component records back to expansion component identities; the original pack's internal assembly data is private and must be isolated behind a compatibility adapter rather than assumed to be a stable public API. The assembled-object component picker and assembly-safe configuration persistence remain pending.\n\nMechanical ports now declare the faces on which they connect. Horizontal port faces rotate with the component's stored facing; vertical faces remain vertical. A link is created only when the two ports face one another, their kinds and channels match, and their directions are compatible.\n\nSettings are read by the tick runtime. Lowering power below motor demand prevents startup;
-disabling the console removes the command; increasing device load beyond motor rated torque
-causes the motor to report an overload. Motor target speed and torque rating are configurable.
+## Stable identity across BYV assembly
 
-## BYV assembled-object compatibility
+Each configurable expansion block has three compact custom block states that encode
+a stable component identity. BYV's observed assembly code preserves block permutation
+states in its batch `localStates` records and in individual movable-block entities'
+`rc_bv:bstates` property. The expansion reads those saved states without modifying
+BYV's private batch data.
 
-The expansion subscribes to entity interaction and walks the BYV rideable hierarchy
-to locate `rc_bv:block_batch` entities. Its isolated compatibility reader supports
-the observed BYV v1 JSON and v2/v3 compact batch encodings. Only batch cells whose
-block type is registered by this expansion are shown in the BYV-style component picker.
+Settings themselves are stored in world dynamic properties, one record per component
+identity. This separates the configuration from temporary BYV entity IDs, batch slots,
+and local coordinates. The same identity can therefore be resolved after a BYV batch
+is rebuilt, split, merged, or reconstructed as an individual movable block, provided
+BYV carries the component's block states through that operation. When a component is
+placed back into the world, its saved settings are copied back into the placed-component
+simulation index.
 
-Settings for an assembled component are stored in the corresponding BYV batch
-entity's `mechanical_systems:assembly_configs` dynamic property. The key uses the
-component type and its BYV-local cell coordinates, not the temporary entity ID or
-display slot. Entity dynamic properties are saved with ordinary world saves, so
-settings can survive a world save/reload while the same BYV batch entity remains.
+The current identity space contains 4,095 IDs. Existing assemblies created before these
+identity states were introduced use a temporary legacy entity-backed settings fallback;
+those older records cannot be guaranteed to survive BYV entity replacement. Newly
+placed components receive stable identities automatically.
 
-**Compatibility boundary:** BYV's batch format and entity hierarchy are private
-implementation details, not a supported public API. The reader is isolated and
-fails closed on malformed or unknown data. If BYV rebuilds or splits a batch entity,
-the new entity may not inherit this expansion-owned property. Transfer of settings
-through batch rebuilds, merges/splits, and disassembly is not yet guaranteed. The
-adapter does not write to BYV's `rc_bv:batch` data and does not modify original pack files.
+**Compatibility boundary:** BYV's internal entity hierarchy, `rc_bv:batch` encoding,
+and `rc_bv:bstates` property are private implementation details, not a supported public
+API. The reader is isolated and fails closed on malformed or unknown data. The expansion
+does not write to BYV-owned properties or modify the original pack. Runtime verification
+in Minecraft is still required to confirm that the installed BYV version preserves custom
+block states in every assembly, merge/split, and disassembly path.

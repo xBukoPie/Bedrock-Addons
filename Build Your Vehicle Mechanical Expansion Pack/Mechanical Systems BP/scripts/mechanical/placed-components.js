@@ -1,6 +1,7 @@
 import { ConnectionGraph } from "./connection-graph.js";
 import { createPlacedComponentRecord } from "./placed-component-store.js";
 import { evaluateAssemblyReadiness } from "./assembly-readiness.js";
+import { ensureComponentIdentity } from "./component-identity.js";
 
 const FORWARD_NEIGHBORS = Object.freeze([
   Object.freeze({x:1,y:0,z:0,face:"east",opposite:"west"}),
@@ -26,22 +27,33 @@ export function rotatePortFace(face,facing) {
   if(turns<0||index<0)return face;
   return order[(index+turns)%4];
 }
-export function createPlacedComponentBlockComponent(typeId,registry,store,openSettings) {
+export function createPlacedComponentBlockComponent(typeId,registry,store,configStore,openSettings) {
   return {
     onPlace(event) {
-      try {store.upsert(createPlacedComponentRecord(typeId,event.dimension.id,event.block.location,readPlacedFacing(event)));}
+      try {
+        const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location,readPlacedFacing(event));
+        const configId=ensureComponentIdentity(event.block,configStore,store.getConfig(record.instanceId));
+        store.upsert(record);
+        store.updateConfig(record.instanceId,configStore.getConfig(configId));
+      }
       catch(error){console.warn(`[Mechanical Systems] Could not register placed component: ${error.message}`);}
     },
     onBreak(event) {
-      try {store.remove(createPlacedComponentRecord(typeId,event.dimension.id,event.block.location).instanceId);}
+      try {
+        const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location);
+        store.remove(record.instanceId);
+        // Keep the stable config record: BYV may recreate this block during disassembly.
+      }
       catch(error){console.warn(`[Mechanical Systems] Could not remove placed component: ${error.message}`);}
     },
     onPlayerInteract(event) {
       if(!event.player)return;
       try {
         const record=createPlacedComponentRecord(typeId,event.dimension.id,event.block.location);
+        const configId=ensureComponentIdentity(event.block,configStore,store.getConfig(record.instanceId));
         store.upsert(record);
-        const current=store.getAll().find((item)=>item.instanceId===record.instanceId)??record;
+        store.updateConfig(record.instanceId,configStore.getConfig(configId));
+        const current={...(store.getAll().find((item)=>item.instanceId===record.instanceId)??record),configId};
         if(typeof openSettings==="function"){openSettings(event.player,current,store);return;}
         const {graph}=buildPlacedComponentGraph(store.getAll(),registry,event.dimension.id);
         sendComponentReport(event.player,current,registry,graph);
