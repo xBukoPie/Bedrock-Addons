@@ -1,0 +1,36 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "byvb:dead_grass"
+    },
+    "components": {
+      "minecraft:material_instances": {
+        "east": {
+          "texture": "byvb_dead_grass_side"
+        },
+        "north": {
+          "texture": "byvb_dead_grass_side"
+        },
+        "south": {
+          "texture": "byvb_dead_grass_side"
+        },
+        "west": {
+          "texture": "byvb_dead_grass_side"
+        },
+        "down": {
+          "texture": "byvb_dead_grass_bottom"
+        },
+        "up": {
+          "texture": "byvb_dead_grass_up"
+        }
+      },
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "minecraft:light_dampening": 15,
+      "minecraft:light_emission": 0,
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:map_color": "#1f1f1f"
+    }
+  }
+}

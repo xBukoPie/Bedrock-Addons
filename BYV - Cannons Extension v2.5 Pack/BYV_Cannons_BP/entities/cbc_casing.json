@@ -1,0 +1,49 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "cbc:casing",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "cbc:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "cbc_casing"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.12,
+        "height": 0.12
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:timer": {
+        "time": 1.8,
+        "looping": false,
+        "time_down_event": {
+          "event": "cbc:gone",
+          "target": "self"
+        }
+      }
+    },
+    "events": {
+      "cbc:gone": {
+        "add": {
+          "component_groups": [
+            "cbc:gone"
+          ]
+        }
+      }
+    }
+  }
+}

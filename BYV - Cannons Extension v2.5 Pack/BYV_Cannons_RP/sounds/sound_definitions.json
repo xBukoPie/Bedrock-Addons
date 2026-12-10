@@ -1,0 +1,152 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "cbc.cartridge_extract": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/cartridge_extract",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.fire_big_cannon": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/fire_big_cannon",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.flak_round_explosion": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/flak_round_explosion",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.projectile_splash": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/projectile_splash",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/cbc/projectile_splash1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.shell_explosion": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/shell_explosion",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/cbc/shell_explosion1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/cbc/shell_explosion2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.shell_flying": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/shell_flying",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.shrapnel_shell_explosion": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/shrapnel_shell_explosion",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.wood_splinters": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/wood_splinters",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/cbc/wood_splinters1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/cbc/wood_splinters2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/cbc/wood_splinters3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.fire_autocannon": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/fire_autocannon",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.autocannon_round_flyby": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/autocannon_round_flyby",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.fire_machine_gun": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/fire_machine_gun",
+          "volume": 1.0
+        }
+      ]
+    },
+    "cbc.machine_gun_round_flyby": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/machine_gun_round_flyby",
+          "volume": 1.0
+        }
+      ]
+    },
+    "byvb.nukesound": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/byvb_nukesound"
+      ]
+    },
+    "byvc.cannon_rumble": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/cbc/fire_big_cannon",
+          "volume": 1.0
+        }
+      ]
+    }
+  }
+}

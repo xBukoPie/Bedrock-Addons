@@ -1,0 +1,10 @@
+pack.name=BYV - Cannons Extension
+pack.description=Independent cannon extension for original BYV 1.0.0. Trackwork RZ: Reichsarzt Wer.
+item.byvc:raw_steel.name=Aço bruto
+item.byvc:steel_ingot.name=Lingote de aço
+
+tile.byvc:black_button.name=Botão preto BYVC
+
+tile.byvc:black_lever.name=Alavanca preta BYVC
+item.byvb:nuclear_bomb.name=Nuclear Air Bomb
+entity.byvb:nuclear_bomb.name=Nuclear Air Bomb

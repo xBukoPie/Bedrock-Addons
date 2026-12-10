@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "cbc:casing",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/cbc/casing"
+      },
+      "geometry": {
+        "default": "geometry.cbc.casing"
+      },
+      "animations": {
+        "spin": "animation.cbc.casing.spin"
+      },
+      "scripts": {
+        "animate": [
+          "spin"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.cbc_part"
+      ]
+    }
+  }
+}

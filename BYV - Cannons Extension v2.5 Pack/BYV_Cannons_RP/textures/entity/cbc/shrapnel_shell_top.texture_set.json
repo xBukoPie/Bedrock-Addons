@@ -1,0 +1,11 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "shrapnel_shell_top",
+    "metalness_emissive_roughness": [
+      160,
+      0,
+      120
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cbc.casing.spin": {
+      "loop": true,
+      "bones": {
+        "spin": {
+          "rotation": [
+            "query.life_time * 900",
+            "query.life_time * 300",
+            "query.life_time * 500"
+          ]
+        }
+      }
+    }
+  }
+}

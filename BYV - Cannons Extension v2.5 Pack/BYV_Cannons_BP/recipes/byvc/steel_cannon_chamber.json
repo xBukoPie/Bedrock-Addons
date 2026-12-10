@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "byvc:craft_steel_cannon_chamber"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "SSS",
+      "C C",
+      "SSS"
+    ],
+    "key": {
+      "S": {
+        "item": "byvc:steel_ingot"
+      },
+      "C": {
+        "item": "minecraft:copper_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "byvc:steel_ingot"
+      }
+    ],
+    "result": {
+      "item": "cbc:steel_cannon_chamber",
+      "count": 1
+    }
+  }
+}

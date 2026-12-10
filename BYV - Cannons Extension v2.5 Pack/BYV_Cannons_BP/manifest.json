@@ -1,0 +1,73 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "BYV Cannons Extension 2.5",
+    "description": "2.5 | Ammo persistence hotfix | Complete crafting recipes | BYV required",
+    "uuid": "b98214b4-34ed-5c5a-97fa-40341ffafb73",
+    "version": [
+      0,
+      4,
+      30
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "7a559071-fe5a-55bb-a7fc-998d8bb9fae4",
+      "version": [
+        0,
+        4,
+        30
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "88a96749-fb00-5c25-a652-6d8e22d95b55",
+      "version": [
+        0,
+        4,
+        30
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "16aa29c9-ad38-5643-a897-8c0571b9fcc1",
+      "version": [
+        0,
+        4,
+        30
+      ]
+    },
+    {
+      "uuid": "bb513326-a899-46b1-acb2-4cd9992fa94d",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.2.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Reichsarzt Wer",
+      "Abbadon (BoG Hydrogen Bomb assets and terrain logic)"
+    ],
+    "url": "https://boosty.to/doctorwho"
+  }
+}

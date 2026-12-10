@@ -1,0 +1,104 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.cbc.steel_cannon_barrel",
+    "texture_width": 16,
+    "texture_height": 16
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -6,
+        0,
+        -6
+       ],
+       "size": [
+        12,
+        16,
+        12
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          2,
+          0
+         ],
+         "uv_size": [
+          12,
+          16
+         ],
+         "material_instance": "steel_cannon_barrel_side"
+        },
+        "east": {
+         "uv": [
+          2,
+          0
+         ],
+         "uv_size": [
+          12,
+          16
+         ],
+         "material_instance": "steel_cannon_barrel_side"
+        },
+        "south": {
+         "uv": [
+          2,
+          0
+         ],
+         "uv_size": [
+          12,
+          16
+         ],
+         "material_instance": "steel_cannon_barrel_side"
+        },
+        "west": {
+         "uv": [
+          2,
+          0
+         ],
+         "uv_size": [
+          12,
+          16
+         ],
+         "material_instance": "steel_cannon_barrel_side"
+        },
+        "up": {
+         "uv": [
+          2,
+          2
+         ],
+         "uv_size": [
+          12,
+          12
+         ],
+         "material_instance": "steel_cannon_barrel_end"
+        },
+        "down": {
+         "uv": [
+          2,
+          2
+         ],
+         "uv_size": [
+          12,
+          12
+         ],
+         "material_instance": "steel_cannon_barrel_end"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

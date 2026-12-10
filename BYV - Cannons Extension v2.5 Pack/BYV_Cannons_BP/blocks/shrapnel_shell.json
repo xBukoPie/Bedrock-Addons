@@ -1,0 +1,63 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "cbc:shrapnel_shell",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.cbc.shrapnel_shell",
+      "minecraft:material_instances": {
+        "shrapnel_shell": {
+          "texture": "shrapnel_shell",
+          "render_method": "opaque"
+        },
+        "shrapnel_shell_bottom": {
+          "texture": "shrapnel_shell_bottom",
+          "render_method": "opaque"
+        },
+        "shrapnel_shell_top": {
+          "texture": "shrapnel_shell_top",
+          "render_method": "opaque"
+        },
+        "*": {
+          "texture": "shrapnel_shell",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 1
+      },
+      "minecraft:map_color": "#5a5a5a",
+      "minecraft:collision_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      }
+    }
+  }
+}

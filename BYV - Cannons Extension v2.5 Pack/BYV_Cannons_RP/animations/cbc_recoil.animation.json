@@ -1,0 +1,35 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cbc.recoil.slide": {
+      "loop": false,
+      "animation_length": 1.2,
+      "bones": {
+        "slide": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              0,
+              0,
+              8
+            ],
+            "0.5": [
+              0,
+              0,
+              3.6
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

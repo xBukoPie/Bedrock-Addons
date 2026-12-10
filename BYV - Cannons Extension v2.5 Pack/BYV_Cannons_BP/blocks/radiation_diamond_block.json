@@ -1,0 +1,52 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "byvb:radiation_diamond_block"
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 11,
+        "item_specific_speeds": [
+          {
+            "item": "wooden_pickaxe",
+            "destroy_speed": 10
+          },
+          {
+            "item": "stone_pickaxe",
+            "destroy_speed": 8
+          },
+          {
+            "item": "iron_pickaxe",
+            "destroy_speed": 4
+          },
+          {
+            "item": "golden_pickaxe",
+            "destroy_speed": 0
+          },
+          {
+            "item": "diamond_pickaxe",
+            "destroy_speed": 2
+          },
+          {
+            "item": "netherite_pickaxe",
+            "destroy_speed": 1
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 1
+      },
+      "minecraft:map_color": "#4C585D",
+      "minecraft:collision_box": true,
+      "minecraft:light_dampening": 15,
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "byvb_radiation_diamond_block"
+        }
+      },
+      "minecraft:selection_box": true,
+      "minecraft:geometry": "minecraft:geometry.full_block"
+    }
+  }
+}

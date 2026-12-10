@@ -1,0 +1,142 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "cbc:projectile",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "cbc:v_he_shell": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "cbc:v_ap_shell": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "cbc:v_ap_shot": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "cbc:v_shot": {
+        "minecraft:variant": {
+          "value": 3
+        }
+      },
+      "cbc:v_shrapnel_shell": {
+        "minecraft:variant": {
+          "value": 4
+        }
+      },
+      "cbc:v_smoke_shell": {
+        "minecraft:variant": {
+          "value": 5
+        }
+      },
+      "cbc:v_ap_autocannon": {
+        "minecraft:variant": {
+          "value": 6
+        }
+      },
+      "cbc:v_flak_autocannon": {
+        "minecraft:variant": {
+          "value": 7
+        }
+      },
+      "cbc:v_poison_shell": {
+        "minecraft:variant": {
+          "value": 8
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "cbc_projectile"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.3,
+        "height": 0.3
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      }
+    },
+    "events": {
+      "cbc:set_he_shell": {
+        "add": {
+          "component_groups": [
+            "cbc:v_he_shell"
+          ]
+        }
+      },
+      "cbc:set_ap_shell": {
+        "add": {
+          "component_groups": [
+            "cbc:v_ap_shell"
+          ]
+        }
+      },
+      "cbc:set_ap_shot": {
+        "add": {
+          "component_groups": [
+            "cbc:v_ap_shot"
+          ]
+        }
+      },
+      "cbc:set_shot": {
+        "add": {
+          "component_groups": [
+            "cbc:v_shot"
+          ]
+        }
+      },
+      "cbc:set_shrapnel_shell": {
+        "add": {
+          "component_groups": [
+            "cbc:v_shrapnel_shell"
+          ]
+        }
+      },
+      "cbc:set_smoke_shell": {
+        "add": {
+          "component_groups": [
+            "cbc:v_smoke_shell"
+          ]
+        }
+      },
+      "cbc:set_ap_autocannon": {
+        "add": {
+          "component_groups": [
+            "cbc:v_ap_autocannon"
+          ]
+        }
+      },
+      "cbc:set_flak_autocannon": {
+        "add": {
+          "component_groups": [
+            "cbc:v_flak_autocannon"
+          ]
+        }
+      },
+      "cbc:set_poison_shell": {
+        "add": {
+          "component_groups": [
+            "cbc:v_poison_shell"
+          ]
+        }
+      }
+    }
+  }
+}

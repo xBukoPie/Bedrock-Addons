@@ -1,0 +1,57 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "cbc:powder_charge",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.cbc.powder_charge",
+      "minecraft:material_instances": {
+        "powder_charge": {
+          "texture": "powder_charge",
+          "render_method": "opaque"
+        },
+        "powder_charge_top": {
+          "texture": "powder_charge_top",
+          "render_method": "opaque"
+        },
+        "*": {
+          "texture": "powder_charge",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:map_color": "#5a5a5a",
+      "minecraft:collision_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      }
+    }
+  }
+}

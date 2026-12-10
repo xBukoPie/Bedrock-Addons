@@ -1,0 +1,63 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "cbc:poison_shell",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.cbc.smoke_shell",
+      "minecraft:material_instances": {
+        "smoke_shell": {
+          "texture": "poison_shell",
+          "render_method": "opaque"
+        },
+        "smoke_shell_bottom": {
+          "texture": "poison_shell_bottom",
+          "render_method": "opaque"
+        },
+        "smoke_shell_top": {
+          "texture": "poison_shell_top",
+          "render_method": "opaque"
+        },
+        "*": {
+          "texture": "poison_shell",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 1
+      },
+      "minecraft:map_color": "#3f7a3f",
+      "minecraft:collision_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      }
+    }
+  }
+}

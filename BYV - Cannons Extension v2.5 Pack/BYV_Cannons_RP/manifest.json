@@ -1,0 +1,57 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "BYV Cannons Extension 2.5",
+    "description": "2.5 | Ammo persistence hotfix | Complete crafting recipes | BYV required",
+    "uuid": "16aa29c9-ad38-5643-a897-8c0571b9fcc1",
+    "version": [
+      0,
+      4,
+      30
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "65ca8611-75ce-5ba0-9c16-c475ca9cc4e5",
+      "version": [
+        0,
+        4,
+        30
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "b98214b4-34ed-5c5a-97fa-40341ffafb73",
+      "version": [
+        0,
+        4,
+        30
+      ]
+    },
+    {
+      "uuid": "e1637a30-4a1f-46c8-bbcb-e6b532a5a205",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Reichsarzt Wer",
+      "Abbadon (BoG Hydrogen Bomb assets and terrain logic)"
+    ],
+    "url": "https://boosty.to/doctorwho"
+  },
+  "capabilities": [
+    "pbr"
+  ]
+}

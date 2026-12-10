@@ -1,0 +1,104 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.cbc.shrapnel_shell",
+    "texture_width": 16,
+    "texture_height": 16
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -5,
+        0,
+        -5
+       ],
+       "size": [
+        10,
+        16,
+        10
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          3,
+          0
+         ],
+         "uv_size": [
+          10,
+          16
+         ],
+         "material_instance": "shrapnel_shell"
+        },
+        "east": {
+         "uv": [
+          3,
+          0
+         ],
+         "uv_size": [
+          10,
+          16
+         ],
+         "material_instance": "shrapnel_shell"
+        },
+        "south": {
+         "uv": [
+          3,
+          0
+         ],
+         "uv_size": [
+          10,
+          16
+         ],
+         "material_instance": "shrapnel_shell"
+        },
+        "west": {
+         "uv": [
+          3,
+          0
+         ],
+         "uv_size": [
+          10,
+          16
+         ],
+         "material_instance": "shrapnel_shell"
+        },
+        "up": {
+         "uv": [
+          3,
+          3
+         ],
+         "uv_size": [
+          10,
+          10
+         ],
+         "material_instance": "shrapnel_shell_top"
+        },
+        "down": {
+         "uv": [
+          3,
+          3
+         ],
+         "uv_size": [
+          10,
+          10
+         ],
+         "material_instance": "shrapnel_shell_bottom"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

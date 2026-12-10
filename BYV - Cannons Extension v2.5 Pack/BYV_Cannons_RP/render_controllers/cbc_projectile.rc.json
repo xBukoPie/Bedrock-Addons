@@ -1,0 +1,44 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.cbc_projectile": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.he_shell",
+            "Texture.ap_shell",
+            "Texture.ap_shot",
+            "Texture.shot",
+            "Texture.shrapnel_shell",
+            "Texture.smoke_shell",
+            "Texture.ap_autocannon",
+            "Texture.flak_autocannon",
+            "Texture.poison_shell"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.tracer",
+            "Geometry.tracer",
+            "Geometry.default"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    }
+  }
+}

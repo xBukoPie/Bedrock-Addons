@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "cbc:tp_c4",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/cbc/recoil_steel_cannon_chamber"
+      },
+      "geometry": {
+        "default": "geometry.cbc.recoil_steel_cannon_chamber_4"
+      },
+      "render_controllers": [
+        "controller.render.cbc_part"
+      ]
+    }
+  }
+}

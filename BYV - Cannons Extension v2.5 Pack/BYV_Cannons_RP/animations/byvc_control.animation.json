@@ -1,0 +1,164 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.byvc.wireless_control.buttons": {
+      "loop": true,
+      "bones": {
+        "up": {
+          "position": [
+            0,
+            "v.p_byvc_w * -0.8",
+            0
+          ]
+        },
+        "down": {
+          "position": [
+            0,
+            "v.p_byvc_s * -0.8",
+            0
+          ]
+        },
+        "left": {
+          "position": [
+            0,
+            "v.p_byvc_a * -0.8",
+            0
+          ]
+        },
+        "right": {
+          "position": [
+            0,
+            "v.p_byvc_d * -0.8",
+            0
+          ]
+        },
+        "jump": {
+          "position": [
+            0,
+            "v.p_byvc_j * -0.8",
+            0
+          ]
+        }
+      }
+    },
+    "animation.byvc.player.wc_stop": {
+      "loop": false,
+      "animation_length": 0.01
+    },
+    "animation.byvc.wireless_control.first_person": {
+      "loop": true,
+      "bones": {
+        "control": {
+          "rotation": [
+            119.1021,
+            -53.9053,
+            -189.8292
+          ],
+          "position": [
+            1.31413,
+            -5.70352,
+            -0.86192
+          ]
+        }
+      }
+    },
+    "animation.byvc.wireless_control.third_person": {
+      "loop": true,
+      "bones": {
+        "control": {
+          "rotation": [
+            0,
+            -180,
+            0
+          ],
+          "position": [
+            0,
+            -2,
+            -4.75
+          ],
+          "scale": 0.5
+        }
+      }
+    },
+    "animation.byvc.player.wc_hold": {
+      "loop": true,
+      "blend_weight": "v.is_first_person ? 0 : 1",
+      "bones": {
+        "rightarm": {
+          "rotation": [
+            -60,
+            -12,
+            0
+          ]
+        },
+        "leftarm": {
+          "rotation": [
+            -60,
+            12,
+            0
+          ]
+        }
+      }
+    },
+    "animation.byvc.player.wc_rc_w_on": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_w = 1;"
+      }
+    },
+    "animation.byvc.player.wc_rc_w_off": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_w = 0;"
+      }
+    },
+    "animation.byvc.player.wc_rc_s_on": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_s = 1;"
+      }
+    },
+    "animation.byvc.player.wc_rc_s_off": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_s = 0;"
+      }
+    },
+    "animation.byvc.player.wc_rc_a_on": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_a = 1;"
+      }
+    },
+    "animation.byvc.player.wc_rc_a_off": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_a = 0;"
+      }
+    },
+    "animation.byvc.player.wc_rc_d_on": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_d = 1;"
+      }
+    },
+    "animation.byvc.player.wc_rc_d_off": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_d = 0;"
+      }
+    },
+    "animation.byvc.player.wc_rc_j_on": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_j = 1;"
+      }
+    },
+    "animation.byvc.player.wc_rc_j_off": {
+      "loop": "hold_on_last_frame",
+      "timeline": {
+        "0.0": "v.byvc_j = 0;"
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "byvc:mobile_black_lever",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/byvc/black_lever_off"
+      },
+      "geometry": {
+        "default": "geometry.byvc.mobile_black_lever"
+      },
+      "animations": {
+        "pose": "animation.byvc.mobile_control.pose",
+        "action": "animation.byvc.mobile_control.lever"
+      },
+      "scripts": {
+        "initialize": [
+          "v.pose_ready = 0;",
+          "v.press = 0;"
+        ],
+        "pre_animation": [
+          "v.pose_age = (v.pose_age ?? 0) + math.clamp(q.delta_time, 0, 1); v.pose_z0 = (v.pose_age < 0.5 && ((v.pose_seen ?? 0) == 0 && ((v.pose_seen_b ?? 0) == 0 && ((v.pose_seen_j ?? 0) == 0 && ((v.pose_seen_k ?? 0) == 0))))) ? 1 : 0; v.pose_go = (v.pose_busy ?? 1) ? 1 : (q.property('byvc:rot_y') != v.pose_s1 || (q.property('byvc:pitch') != v.pose_s2 || (q.property('byvc:roll') != v.pose_s3 || (q.property('byvc:leg_fast') || (math.clamp(q.delta_time, 0, 1) < 0.0001))))); v.pose_s1 = q.property('byvc:rot_y'); v.pose_s2 = q.property('byvc:pitch'); v.pose_s3 = q.property('byvc:roll'); v.pose_sig = v.pose_go ? (q.property('byvc:rot_y') + q.property('byvc:pitch') * 1.37 + q.property('byvc:roll') * 1.91) : v.pose_sig; v.pose_new = v.pose_go && v.pose_sig != (v.pose_seen ?? v.pose_sig); v.pose_gap = v.pose_new ? (v.pose_tau ?? 1) : (v.pose_gap ?? 1); v.pose_tau = v.pose_go ? (v.pose_new ? 0 : ((v.pose_tau ?? 1) + math.clamp(q.delta_time, 0, 1))) : v.pose_tau; v.pose_seen = v.pose_sig; v.pose_blend = v.pose_go ? ((v.pose_new && v.pose_z0) ? 1 : (q.property('byvc:leg_fast') ? 1 - math.pow(0.5, math.clamp(q.delta_time, 0, 1) * 60) : math.clamp(math.clamp(q.delta_time, 0, 1) / math.max(0.0001, math.max(math.clamp(q.delta_time, 0, 1), ((v.pose_gap > 0.075 && v.pose_gap < 0.135) ? 0.2 : 0.15) - v.pose_tau)), 0, 1))) : 1; v.pose_fa = v.pose_go ? ((q.property('byvc:rot_y') > 500 ? 0 : math.abs(math.mod(q.property('byvc:rot_y') - (v.yaw ?? 0) + 900, 360) - 180)) + math.abs(math.mod(q.property('byvc:pitch') - (v.pitch ?? 0) + 900, 360) - 180) + math.abs(math.mod(q.property('byvc:roll') - (v.roll ?? 0) + 900, 360) - 180)) : 0; v.pose_fb = v.pose_go ? ((q.property('byvc:rot_y') > 500 ? 0 : math.abs(math.mod(q.property('byvc:rot_y') - (v.yaw ?? 0) + 720, 360) - 180)) + math.abs(math.mod(q.property('byvc:pitch') - (v.pitch ?? 0) + 720, 360) - 180) + math.abs(math.mod(q.property('byvc:roll') + (v.roll ?? 0) + 720, 360) - 180)) : 0; v.pose_flip = v.pose_go ? ((v.pose_fb + 90 < v.pose_fa) ? 1 : 0) : 0; v.yaw = v.pose_flip ? (math.mod((v.yaw ?? 0) + 720, 360) - 180) : (v.yaw ?? 0); v.pitch = v.pose_flip ? (math.mod((v.pitch ?? 0) + 720, 360) - 180) : (v.pitch ?? 0); v.roll = v.pose_flip ? (math.mod(720 - (v.roll ?? 0), 360) - 180) : (v.roll ?? 0);",
+          "v.pose_go_b = (v.pose_busy_b ?? 1) ? 1 : (v.pose_off_x != q.property('byvc:offset_x') || (v.pose_off_y != q.property('byvc:offset_y') || (v.pose_off_z != q.property('byvc:offset_z') || (v.pose_piv_x != q.property('byvc:piv_x') || (v.pose_piv_y != q.property('byvc:piv_y') || (v.pose_piv_z != q.property('byvc:piv_z') || (v.pose_servo != q.property('byvc:spin') || (q.property('byvc:joint') != v.pose_seen_j || (q.property('byvc:leg_fast') || (math.clamp(q.delta_time, 0, 1) < 0.0001)))))))))); v.pose_sig_b = v.pose_go_b ? (q.property('byvc:offset_x') + q.property('byvc:offset_y') * 1.37 + q.property('byvc:offset_z') * 1.91 + (q.property('byvc:joint') > 0 ? 0 : q.property('byvc:piv_x')) * 2.33 + (q.property('byvc:joint') > 0 ? 0 : q.property('byvc:piv_y')) * 3.11 + (q.property('byvc:joint') > 0 ? 0 : q.property('byvc:piv_z')) * 4.57 + q.property('byvc:spin') * 5.03) : v.pose_sig_b; v.pose_new_b = v.pose_go_b && v.pose_sig_b != (v.pose_seen_b ?? v.pose_sig_b); v.pose_gap_b = v.pose_new_b ? (v.pose_tau_b ?? 1) : (v.pose_gap_b ?? 1); v.pose_tau_b = v.pose_go_b ? (v.pose_new_b ? 0 : ((v.pose_tau_b ?? 1) + math.clamp(q.delta_time, 0, 1))) : v.pose_tau_b; v.pose_seen_b = v.pose_sig_b; v.pose_blend_b = v.pose_go_b ? ((v.pose_new_b && v.pose_z0) ? 1 : (q.property('byvc:leg_fast') ? 1 - math.pow(0.5, math.clamp(q.delta_time, 0, 1) * 60) : math.clamp(math.clamp(q.delta_time, 0, 1) / math.max(0.0001, math.max(math.clamp(q.delta_time, 0, 1), ((v.pose_gap_b > 0.075 && v.pose_gap_b < 0.135) ? 0.2 : 0.15) - v.pose_tau_b)), 0, 1))) : 1;",
+          "v.pose_sig_j = q.property('byvc:joint'); v.pose_new_j = v.pose_go_b && v.pose_sig_j != (v.pose_seen_j ?? v.pose_sig_j); v.pose_gap_j = v.pose_new_j ? (v.pose_tau_j ?? 1) : (v.pose_gap_j ?? 1); v.pose_tau_j = v.pose_go_b ? (v.pose_new_j ? 0 : ((v.pose_tau_j ?? 1) + math.clamp(q.delta_time, 0, 1))) : v.pose_tau_j; v.pose_seen_j = v.pose_sig_j; v.pose_blend_j = v.pose_go_b ? ((v.pose_new_j && v.pose_z0) ? 1 : (q.property('byvc:leg_fast') ? 1 - math.pow(0.5, math.clamp(q.delta_time, 0, 1) * 60) : math.clamp(math.clamp(q.delta_time, 0, 1) / math.max(0.0001, math.max(math.clamp(q.delta_time, 0, 1), ((v.pose_gap_j > 0.075 && v.pose_gap_j < 0.135) ? 0.2 : 0.15) - v.pose_tau_j)), 0, 1))) : 1;",
+          "v.pose_sig_k = q.property('byvc:piv_z'); v.pose_new_k = v.pose_go_b && v.pose_sig_k != (v.pose_seen_k ?? v.pose_sig_k); v.pose_gap_k = v.pose_new_k ? (v.pose_tau_k ?? 1) : (v.pose_gap_k ?? 1); v.pose_tau_k = v.pose_go_b ? (v.pose_new_k ? 0 : ((v.pose_tau_k ?? 1) + math.clamp(q.delta_time, 0, 1))) : v.pose_tau_k; v.pose_seen_k = v.pose_sig_k; v.pose_blend_k = v.pose_go_b ? ((v.pose_new_k && v.pose_z0) ? 1 : (q.property('byvc:leg_fast') ? 1 - math.pow(0.5, math.clamp(q.delta_time, 0, 1) * 60) : math.clamp(math.clamp(q.delta_time, 0, 1) / math.max(0.0001, math.max(math.clamp(q.delta_time, 0, 1), ((v.pose_gap_k > 0.075 && v.pose_gap_k < 0.135) ? 0.2 : 0.15) - v.pose_tau_k)), 0, 1))) : 1;",
+          "v.yaw = v.pose_go ? (v.pose_ready ? math.lerprotate(v.yaw, q.property('byvc:rot_y'), v.pose_blend) : q.property('byvc:rot_y')) : v.yaw;",
+          "v.pitch = v.pose_go ? (v.pose_ready ? math.lerprotate(v.pitch, q.property('byvc:pitch'), v.pose_blend) : q.property('byvc:pitch')) : v.pitch;",
+          "v.roll = v.pose_go ? (v.pose_ready ? math.lerprotate(v.roll, q.property('byvc:roll'), v.pose_blend) : q.property('byvc:roll')) : v.roll;",
+          "v.pose_off_x = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_off_x, q.property('byvc:offset_x'), v.pose_blend_b) : q.property('byvc:offset_x')) : v.pose_off_x;",
+          "v.pose_off_y = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_off_y, q.property('byvc:offset_y'), v.pose_blend_b) : q.property('byvc:offset_y')) : v.pose_off_y;",
+          "v.pose_off_z = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_off_z, q.property('byvc:offset_z'), v.pose_blend_b) : q.property('byvc:offset_z')) : v.pose_off_z;",
+          "v.pose_piv_x = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_piv_x, q.property('byvc:piv_x'), v.pose_blend_b) : q.property('byvc:piv_x')) : v.pose_piv_x;",
+          "v.pose_piv_y = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_piv_y, q.property('byvc:piv_y'), v.pose_blend_b) : q.property('byvc:piv_y')) : v.pose_piv_y;",
+          "v.pose_piv_z = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_piv_z, q.property('byvc:piv_z'), v.pose_blend_b) : q.property('byvc:piv_z')) : v.pose_piv_z;",
+          "v.pose_servo = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_servo, q.property('byvc:spin'), v.pose_blend_b) : q.property('byvc:spin')) : v.pose_servo;",
+          "v.pose_jax = math.floor(q.property('byvc:joint') / 1000);",
+          "v.pose_jp = (v.pose_jax && q.property('byvc:jpiv') > 0) ? 1 : 0;",
+          "v.pose_joint = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_joint, (q.property('byvc:joint') > 0 ? math.mod(q.property('byvc:joint'), 1000) - 500 : 0), v.pose_blend_j) : (q.property('byvc:joint') > 0 ? math.mod(q.property('byvc:joint'), 1000) - 500 : 0)) : v.pose_joint;",
+          "v.pose_joint2 = v.pose_go_b ? (v.pose_ready ? math.lerp(v.pose_joint2, ((v.pose_jax && q.property('byvc:piv_z') > 0) ? math.mod(q.property('byvc:piv_z'), 1000) - 500 : 0), v.pose_blend_k) : ((v.pose_jax && q.property('byvc:piv_z') > 0) ? math.mod(q.property('byvc:piv_z'), 1000) - 500 : 0)) : v.pose_joint2;",
+          "v.pose_jc = v.pose_jax ? math.cos(v.pose_joint) : 1; v.pose_js = v.pose_jax ? math.sin(v.pose_joint) : 0;",
+          "v.pose_jax2 = v.pose_jax ? (v.pose_jp ? 0 : math.floor(q.property('byvc:piv_z') / 1000)) : 0; v.pose_jc2 = v.pose_jax2 ? math.cos(v.pose_joint2) : 1; v.pose_js2 = v.pose_jax2 ? math.sin(v.pose_joint2) : 0;",
+          "v.pose_pk = v.pose_jax ? (v.pose_jp ? q.property('byvc:jpiv') : q.property('byvc:piv_x')) - 1 : 0; v.pose_c1x = v.pose_jax ? math.mod(v.pose_pk, 129) - 64 : 0; v.pose_c1y = v.pose_jax ? math.mod(math.floor(v.pose_pk / 129), 129) - 64 : 0; v.pose_c1z = v.pose_jax ? math.floor(v.pose_pk / 16641) - 64 : 0;",
+          "v.pose_pk2 = v.pose_jax2 ? q.property('byvc:piv_y') - 1 : 0; v.pose_c2x = v.pose_jax2 ? math.mod(v.pose_pk2, 129) - 64 : 0; v.pose_c2y = v.pose_jax2 ? math.mod(math.floor(v.pose_pk2 / 129), 129) - 64 : 0; v.pose_c2z = v.pose_jax2 ? math.floor(v.pose_pk2 / 16641) - 64 : 0;",
+          "v.pose_sx = v.pose_jax ? (v.pose_jp ? v.pose_piv_x : 0) : v.pose_piv_x; v.pose_sy = v.pose_jax ? (v.pose_jp ? v.pose_piv_y : 0) : v.pose_piv_y; v.pose_sz = v.pose_jax ? (v.pose_jp ? v.pose_piv_z : 0) : v.pose_piv_z;",
+          "v.pose_kx = v.pose_go_b ? (v.pose_jax == 2 ? v.pose_c1x * (v.pose_jc - 1) - v.pose_c1z * v.pose_js : (v.pose_jax == 3 ? v.pose_c1x * (v.pose_jc - 1) + v.pose_c1y * v.pose_js : 0)) : v.pose_kx;",
+          "v.pose_ky = v.pose_go_b ? (v.pose_jax == 1 ? v.pose_c1y * (v.pose_jc - 1) + v.pose_c1z * v.pose_js : (v.pose_jax == 3 ? v.pose_c1y * (v.pose_jc - 1) - v.pose_c1x * v.pose_js : 0)) : v.pose_ky;",
+          "v.pose_kz = v.pose_go_b ? (v.pose_jax == 1 ? v.pose_c1z * (v.pose_jc - 1) - v.pose_c1y * v.pose_js : (v.pose_jax == 2 ? v.pose_c1z * (v.pose_jc - 1) + v.pose_c1x * v.pose_js : 0)) : v.pose_kz;",
+          "v.pose_dx = v.pose_off_x - v.pose_c2x; v.pose_dy = v.pose_off_y - v.pose_c2y - 0.5; v.pose_dz = v.pose_off_z - v.pose_c2z;",
+          "v.pose_bx = v.pose_go_b ? (v.pose_jax2 == 0 ? v.pose_off_x - v.pose_sx + (v.pose_jp ? 0 : v.pose_kx) : v.pose_kx + v.pose_c2x + (v.pose_jax2 == 1 ? v.pose_dx : (v.pose_jax2 == 2 ? v.pose_dx * v.pose_jc2 + v.pose_dz * v.pose_js2 : v.pose_dx * v.pose_jc2 - v.pose_dy * v.pose_js2))) : v.pose_bx;",
+          "v.pose_by = v.pose_go_b ? (v.pose_jax2 == 0 ? v.pose_off_y - v.pose_sy + (v.pose_jp ? 0 : v.pose_ky) - 0.5 : v.pose_ky + v.pose_c2y + (v.pose_jax2 == 1 ? v.pose_dy * v.pose_jc2 - v.pose_dz * v.pose_js2 : (v.pose_jax2 == 2 ? v.pose_dy : v.pose_dx * v.pose_js2 + v.pose_dy * v.pose_jc2))) : v.pose_by;",
+          "v.pose_bz = v.pose_go_b ? (v.pose_jax2 == 0 ? v.pose_off_z - v.pose_sz + (v.pose_jp ? 0 : v.pose_kz) : v.pose_kz + v.pose_c2z + (v.pose_jax2 == 1 ? v.pose_dy * v.pose_js2 + v.pose_dz * v.pose_jc2 : (v.pose_jax2 == 2 ? v.pose_dz * v.pose_jc2 - v.pose_dx * v.pose_js2 : v.pose_dz))) : v.pose_bz;",
+          "v.yaw = q.property('byvc:rot_y') > 500 ? (math.mod(q.ride_body_y_rotation + (math.mod(q.ride_body_x_rotation + 540, 360) - 180) / 128 + q.property('byvc:rot_y') - 100, 360) - 180) : (v.pose_go ? (math.mod(v.yaw + 540, 360) - 180) : v.yaw);",
+          "v.pose_busy = v.pose_go ? (v.pose_ready ? ((v.pose_tau >= 0.2 && (v.pose_blend == 1 && ((v.yaw == v.pose_o1 || q.property('byvc:rot_y') > 500) && (v.pitch == v.pose_o2 && (v.roll == v.pose_o3))))) ? 0 : 1) : 1) : 0; v.pose_o1 = v.yaw; v.pose_o2 = v.pitch; v.pose_o3 = v.roll; v.pose_busy_b = v.pose_go_b ? (v.pose_ready ? ((v.pose_tau_b >= 0.2 && (v.pose_tau_j >= 0.2 && (v.pose_tau_k >= 0.2 && (v.pose_off_x == q.property('byvc:offset_x') && (v.pose_off_y == q.property('byvc:offset_y') && (v.pose_off_z == q.property('byvc:offset_z') && (v.pose_piv_x == q.property('byvc:piv_x') && (v.pose_piv_y == q.property('byvc:piv_y') && (v.pose_piv_z == q.property('byvc:piv_z') && (v.pose_servo == q.property('byvc:spin') && (v.pose_joint == ((q.property('byvc:joint') > 0 ? math.mod(q.property('byvc:joint'), 1000) - 500 : 0)) && (v.pose_joint2 == (((v.pose_jax && q.property('byvc:piv_z') > 0) ? math.mod(q.property('byvc:piv_z'), 1000) - 500 : 0)))))))))))))) ? 0 : 1) : 1) : 0;",
+          "v.pose_ready = 1;",
+          "v.press = math.lerp(v.press, q.property('byvc:active') ? 1 : 0, math.clamp(q.delta_time * 25, 0, 1));"
+        ],
+        "animate": [
+          "pose",
+          "action"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.cbc_part"
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "resource_pack_name": "create_physics",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "byvc_black_control": {
+      "textures": "textures/items/byvc_black_control"
+    },
+    "byvc_raw_steel": {
+      "textures": "textures/items/byvc_raw_steel"
+    },
+    "byvc_steel_ingot": {
+      "textures": "textures/items/byvc_steel_ingot"
+    },
+    "byvb_nuclear_bomb": {
+      "textures": "textures/items/nuclear_bomb"
+    }
+  }
+}

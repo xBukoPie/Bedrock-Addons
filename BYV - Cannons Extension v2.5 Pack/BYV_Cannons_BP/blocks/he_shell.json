@@ -1,0 +1,71 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "cbc:he_shell",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "cbc:fuze": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.cbc.he_shell",
+      "minecraft:material_instances": {
+        "he_shell": {
+          "texture": "he_shell",
+          "render_method": "opaque"
+        },
+        "he_shell_bottom": {
+          "texture": "he_shell_bottom",
+          "render_method": "opaque"
+        },
+        "he_shell_top": {
+          "texture": "he_shell_top",
+          "render_method": "opaque"
+        },
+        "*": {
+          "texture": "he_shell",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:map_color": "#5a5a5a",
+      "minecraft:collision_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      }
+    }
+  }
+}

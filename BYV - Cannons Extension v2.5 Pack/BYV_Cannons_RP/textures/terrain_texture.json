@@ -1,0 +1,134 @@
+{
+  "resource_pack_name": "Create Physics",
+  "texture_name": "atlas.terrain",
+  "padding": 16,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "ap_shell": {
+      "textures": "textures/blocks/cbc/ap_shell"
+    },
+    "ap_shell_bottom": {
+      "textures": "textures/blocks/cbc/ap_shell_bottom"
+    },
+    "ap_shell_top": {
+      "textures": "textures/blocks/cbc/ap_shell_top"
+    },
+    "he_shell": {
+      "textures": "textures/blocks/cbc/he_shell"
+    },
+    "he_shell_bottom": {
+      "textures": "textures/blocks/cbc/he_shell_bottom"
+    },
+    "he_shell_top": {
+      "textures": "textures/blocks/cbc/he_shell_top"
+    },
+    "powder_charge": {
+      "textures": "textures/blocks/cbc/powder_charge"
+    },
+    "powder_charge_top": {
+      "textures": "textures/blocks/cbc/powder_charge_top"
+    },
+    "shrapnel_shell": {
+      "textures": "textures/blocks/cbc/shrapnel_shell"
+    },
+    "shrapnel_shell_bottom": {
+      "textures": "textures/blocks/cbc/shrapnel_shell_bottom"
+    },
+    "shrapnel_shell_top": {
+      "textures": "textures/blocks/cbc/shrapnel_shell_top"
+    },
+    "smoke_shell": {
+      "textures": "textures/blocks/cbc/smoke_shell"
+    },
+    "smoke_shell_bottom": {
+      "textures": "textures/blocks/cbc/smoke_shell_bottom"
+    },
+    "smoke_shell_top": {
+      "textures": "textures/blocks/cbc/smoke_shell_top"
+    },
+    "steel_cannon_barrel_end": {
+      "textures": "textures/blocks/cbc/steel_cannon_barrel_end"
+    },
+    "steel_cannon_barrel_side": {
+      "textures": "textures/blocks/cbc/steel_cannon_barrel_side"
+    },
+    "steel_cannon_chamber_end": {
+      "textures": "textures/blocks/cbc/steel_cannon_chamber_end"
+    },
+    "steel_cannon_chamber_side": {
+      "textures": "textures/blocks/cbc/steel_cannon_chamber_side"
+    },
+    "steel_screw_breech_bottom": {
+      "textures": "textures/blocks/cbc/steel_screw_breech_bottom"
+    },
+    "steel_screw_breech_side": {
+      "textures": "textures/blocks/cbc/steel_screw_breech_side"
+    },
+    "steel_screw_breech_top": {
+      "textures": "textures/blocks/cbc/steel_screw_breech_top"
+    },
+    "steel_sliding_breech_hole": {
+      "textures": "textures/blocks/cbc/steel_sliding_breech_hole"
+    },
+    "steel_sliding_breech_inside": {
+      "textures": "textures/blocks/cbc/steel_sliding_breech_inside"
+    },
+    "steel_sliding_breech_side": {
+      "textures": "textures/blocks/cbc/steel_sliding_breech_side"
+    },
+    "steel_sliding_breech_side_hole": {
+      "textures": "textures/blocks/cbc/steel_sliding_breech_side_hole"
+    },
+    "cbc_clear": {
+      "textures": "textures/blocks/cbc/cbc_clear"
+    },
+    "poison_shell": {
+      "textures": "textures/blocks/cbc/poison_shell"
+    },
+    "poison_shell_bottom": {
+      "textures": "textures/blocks/cbc/poison_shell_bottom"
+    },
+    "poison_shell_top": {
+      "textures": "textures/blocks/cbc/poison_shell_top"
+    },
+    "byvc_black_button_on": {
+      "textures": "textures/blocks/byvc/black_button_on"
+    },
+    "byvc_black_button_off": {
+      "textures": "textures/blocks/byvc/black_button_off"
+    },
+    "byvc_black_lever_on": {
+      "textures": "textures/blocks/byvc/black_lever_on"
+    },
+    "byvc_black_lever_off": {
+      "textures": "textures/blocks/byvc/black_lever_off"
+    },
+    "byvb_burned_log_sides": {
+      "textures": "textures/blocks/byvb_burnedlogtex"
+    },
+    "byvb_burned_log_up": {
+      "textures": "textures/blocks/byvb_burnedlogup"
+    },
+    "byvb_dead_grass_bottom": {
+      "textures": "textures/blocks/byvb_dead_grass_bottom"
+    },
+    "byvb_dead_grass_side": {
+      "textures": "textures/blocks/byvb_dead_grass_side"
+    },
+    "byvb_dead_grass_up": {
+      "textures": "textures/blocks/byvb_dead_grass_top"
+    },
+    "byvb_radiation_block": {
+      "textures": "textures/blocks/byvb_radiationtex"
+    },
+    "byvb_radiation_diamond_block": {
+      "textures": "textures/blocks/byvb_radiation_diamond"
+    },
+    "byvb_radiation_plank": {
+      "textures": "textures/blocks/byvb_radi_plank"
+    },
+    "byvb_rotten_leaf": {
+      "textures": "textures/blocks/byvb_rotten_leave"
+    }
+  }
+}

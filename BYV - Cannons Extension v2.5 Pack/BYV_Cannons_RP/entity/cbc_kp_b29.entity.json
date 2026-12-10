@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "cbc:kp_b29",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/cbc/recoil_steel_cannon_barrel"
+      },
+      "geometry": {
+        "default": "geometry.cbc.recoil_steel_cannon_barrel_29"
+      },
+      "render_controllers": [
+        "controller.render.cbc_part"
+      ],
+      "animations": {
+        "slide": "animation.cbc.recoil.slide"
+      },
+      "scripts": {
+        "animate": [
+          "slide"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "byvc:craft_steel_screw_breech"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "SSS",
+      "CLC",
+      " S "
+    ],
+    "key": {
+      "S": {
+        "item": "byvc:steel_ingot"
+      },
+      "C": {
+        "item": "minecraft:copper_ingot"
+      },
+      "L": {
+        "item": "minecraft:lever"
+      }
+    },
+    "unlock": [
+      {
+        "item": "byvc:steel_ingot"
+      }
+    ],
+    "result": {
+      "item": "cbc:steel_screw_breech",
+      "count": 1
+    }
+  }
+}

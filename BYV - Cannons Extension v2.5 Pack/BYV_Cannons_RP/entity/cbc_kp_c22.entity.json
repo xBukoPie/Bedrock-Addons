@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "cbc:kp_c22",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/cbc/recoil_steel_cannon_chamber"
+      },
+      "geometry": {
+        "default": "geometry.cbc.recoil_steel_cannon_chamber_22"
+      },
+      "render_controllers": [
+        "controller.render.cbc_part"
+      ],
+      "animations": {
+        "slide": "animation.cbc.recoil.slide"
+      },
+      "scripts": {
+        "animate": [
+          "slide"
+        ]
+      }
+    }
+  }
+}

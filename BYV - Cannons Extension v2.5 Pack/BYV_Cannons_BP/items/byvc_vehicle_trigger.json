@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "byvc:vehicle_trigger",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "byvc_black_control"
+        }
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:display_name": {
+        "value": "BYVC - Mando de cañón"
+      },
+      "minecraft:interact_button": true,
+      "minecraft:hand_equipped": true
+    }
+  }
+}

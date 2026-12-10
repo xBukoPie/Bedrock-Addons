@@ -1,0 +1,53 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "byvc:vehicle_trigger",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/entity/byvc_black_control",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.wireless_control"
+      },
+      "animations": {
+        "buttons": "animation.byvc.wireless_control.buttons",
+        "first_person": "animation.byvc.wireless_control.first_person",
+        "third_person": "animation.byvc.wireless_control.third_person"
+      },
+      "scripts": {
+        "animate": [
+          "buttons",
+          {
+            "first_person": "c.is_first_person"
+          },
+          {
+            "third_person": "!c.is_first_person"
+          }
+        ],
+        "parent_setup": "t.byvc_w = v.byvc_w ?? 0; t.byvc_s = v.byvc_s ?? 0; t.byvc_a = v.byvc_a ?? 0; t.byvc_d = v.byvc_d ?? 0; t.byvc_j = v.byvc_j ?? 0;",
+        "initialize": [
+          "v.p_byvc_w = 0;",
+          "v.p_byvc_s = 0;",
+          "v.p_byvc_a = 0;",
+          "v.p_byvc_d = 0;",
+          "v.p_byvc_j = 0;"
+        ],
+        "pre_animation": [
+          "v.p_byvc_w = v.p_byvc_w + ((t.byvc_w ?? 0) - v.p_byvc_w) * 0.35;",
+          "v.p_byvc_s = v.p_byvc_s + ((t.byvc_s ?? 0) - v.p_byvc_s) * 0.35;",
+          "v.p_byvc_a = v.p_byvc_a + ((t.byvc_a ?? 0) - v.p_byvc_a) * 0.35;",
+          "v.p_byvc_d = v.p_byvc_d + ((t.byvc_d ?? 0) - v.p_byvc_d) * 0.35;",
+          "v.p_byvc_j = v.p_byvc_j + ((t.byvc_j ?? 0) - v.p_byvc_j) * 0.35;"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

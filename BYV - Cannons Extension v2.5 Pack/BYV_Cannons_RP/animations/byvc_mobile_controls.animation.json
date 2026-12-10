@@ -1,0 +1,112 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.byvc.mobile_control.pose": {
+      "loop": true,
+      "bones": {
+        "yaw_root": {
+          "rotation": [
+            0,
+            "v.yaw",
+            0
+          ]
+        },
+        "tilt": {
+          "rotation": [
+            "v.pitch",
+            0,
+            "v.roll"
+          ]
+        },
+        "root": {
+          "rotation": [
+            "v.pose_jax == 1 ? v.pose_joint : 0",
+            "v.pose_jax == 2 ? -v.pose_joint : 0",
+            "v.pose_jax == 3 ? -v.pose_joint : 0"
+          ]
+        },
+        "spin_origin": {
+          "position": [
+            "(v.pose_sx + (v.pose_jp ? v.pose_kx : 0)) * 16",
+            "(v.pose_sy + (v.pose_jp ? v.pose_ky : 0)) * 16",
+            "-(v.pose_sz + (v.pose_jp ? v.pose_kz : 0)) * 16"
+          ]
+        },
+        "blockOffset": {
+          "position": [
+            "v.pose_bx * 16",
+            "v.pose_by * 16",
+            "-v.pose_bz * 16"
+          ],
+          "rotation": [
+            "v.pose_jax2 == 1 ? v.pose_joint2 : 0",
+            "v.pose_jax2 == 2 ? -v.pose_joint2 : 0",
+            "v.pose_jax2 == 3 ? -v.pose_joint2 : 0"
+          ]
+        },
+        "block_orient": {
+          "rotation": [
+            0,
+            "q.property('byvc:block_yaw')",
+            0
+          ]
+        },
+        "block_tilt": {
+          "rotation": [
+            "q.property('byvc:block_tilt')",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.byvc.mobile_control.button": {
+      "loop": true,
+      "bones": {
+        "button": {
+          "position": [
+            0,
+            "-1.0 * v.press",
+            0
+          ]
+        }
+      }
+    },
+    "animation.byvc.mobile_control.lever": {
+      "loop": true,
+      "bones": {
+        "handle": {
+          "rotation": [
+            "56.0 * v.press",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.byvc.mobile_control.hide": {
+      "loop": true,
+      "bones": {
+        "mainItemHolder": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.byvc.mobile_control.show": {
+      "loop": true,
+      "bones": {
+        "mainItemHolder": {
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  }
+}

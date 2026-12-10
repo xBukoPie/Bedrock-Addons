@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "cbc:projectile",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "he_shell": "textures/entity/cbc/atlas_he_shell",
+        "ap_shell": "textures/entity/cbc/atlas_ap_shell",
+        "ap_shot": "textures/entity/cbc/atlas_ap_shot",
+        "shot": "textures/entity/cbc/atlas_shot",
+        "shrapnel_shell": "textures/entity/cbc/atlas_shrapnel_shell",
+        "smoke_shell": "textures/entity/cbc/atlas_smoke_shell",
+        "ap_autocannon": "textures/entity/cbc/atlas_ap_autocannon",
+        "flak_autocannon": "textures/entity/cbc/atlas_flak_autocannon",
+        "poison_shell": "textures/entity/cbc/atlas_poison_shell"
+      },
+      "geometry": {
+        "default": "geometry.cbc.shell",
+        "tracer": "geometry.cbc.tracer"
+      },
+      "animations": {
+        "aim": "animation.cbc.projectile.aim"
+      },
+      "scripts": {
+        "animate": [
+          "aim"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.cbc_projectile"
+      ]
+    }
+  }
+}

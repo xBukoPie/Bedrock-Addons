@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "byvb:nuclear_bomb",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/byvb_nuclear_bomb"
+      },
+      "geometry": {
+        "default": "geometry.byvb.nuclear_bomb"
+      },
+      "render_controllers": [
+        "controller.render.byvb_nuclear_bomb"
+      ]
+    }
+  }
+}

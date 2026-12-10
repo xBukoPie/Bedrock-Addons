@@ -1,0 +1,24 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "byvb:radiation_plank"
+    },
+    "components": {
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:flammable": true,
+      "minecraft:map_color": "#2b2b2b",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "byvb_radiation_plank"
+        }
+      },
+      "minecraft:light_dampening": 15,
+      "minecraft:light_emission": 0,
+      "minecraft:display_name": "Burned plank"
+    }
+  }
+}

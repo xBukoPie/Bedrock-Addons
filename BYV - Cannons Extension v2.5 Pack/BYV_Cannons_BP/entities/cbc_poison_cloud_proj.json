@@ -1,0 +1,64 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "cbc:poison_cloud_proj",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "cbc:despawn": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:collision_box": {
+        "width": 0.25,
+        "height": 0.25
+      },
+      "minecraft:type_family": {
+        "family": [
+          "cbc_poison_cloud"
+        ]
+      },
+      "minecraft:projectile": {
+        "on_hit": {
+          "spawn_aoe_cloud": {
+            "radius": 10.0,
+            "radius_on_use": -0.1,
+            "potion": 25,
+            "duration": 30,
+            "reapplication_delay": 40
+          },
+          "remove_on_hit": {}
+        },
+        "power": 1.0,
+        "gravity": 0.08,
+        "hit_sound": "glass"
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:timer": {
+        "time": 4,
+        "looping": false,
+        "time_down_event": {
+          "event": "cbc:despawn",
+          "target": "self"
+        }
+      }
+    },
+    "events": {
+      "cbc:despawn": {
+        "add": {
+          "component_groups": [
+            "cbc:despawn"
+          ]
+        }
+      }
+    }
+  }
+}

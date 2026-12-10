@@ -1,0 +1,176 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "byvc:mobile_black_button",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {
+        "byvc:block_tilt": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0
+        },
+        "byvc:block_yaw": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -360.0,
+            360.0
+          ],
+          "default": 0.0
+        },
+        "byvc:joint": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            0.0,
+            4000.0
+          ],
+          "default": 0.0
+        },
+        "byvc:jpiv": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            0.0,
+            2200000.0
+          ],
+          "default": 0.0
+        },
+        "byvc:leg_fast": {
+          "client_sync": true,
+          "type": "bool",
+          "default": false
+        },
+        "byvc:offset_x": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -500.0,
+            500.0
+          ],
+          "default": 0.0
+        },
+        "byvc:offset_y": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -500.0,
+            500.0
+          ],
+          "default": 0.0
+        },
+        "byvc:offset_z": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -500.0,
+            500.0
+          ],
+          "default": 0.0
+        },
+        "byvc:pitch": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0
+        },
+        "byvc:piv_x": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -64.0,
+            2200000.0
+          ],
+          "default": 0.0
+        },
+        "byvc:piv_y": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -64.0,
+            2200000.0
+          ],
+          "default": 0.0
+        },
+        "byvc:piv_z": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -64.0,
+            4000.0
+          ],
+          "default": 0.0
+        },
+        "byvc:roll": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0
+        },
+        "byvc:rot_y": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -360.0,
+            1440.0
+          ],
+          "default": 0.0
+        },
+        "byvc:spin": {
+          "client_sync": true,
+          "type": "float",
+          "range": [
+            -3600.0,
+            3600.0
+          ],
+          "default": 0.0
+        },
+        "byvc:active": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "byvc_mobile_control_visual",
+          "rc_bv",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.0,
+        "height": 0.0
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "deals_damage": "no"
+        }
+      },
+      "minecraft:persistent": {}
+    }
+  }
+}

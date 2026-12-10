@@ -1,0 +1,30 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "byvb:radi_leave"
+    },
+    "components": {
+      "minecraft:collision_box": true,
+      "minecraft:light_dampening": 15,
+      "minecraft:light_emission": 0,
+      "minecraft:geometry": {
+        "identifier": "minecraft:geometry.full_block"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "render_method": "alpha_test_to_opaque",
+          "texture": "byvb_rotten_leaf"
+        }
+      },
+      "minecraft:selection_box": true,
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:map_color": "#7a7a7a"
+    }
+  }
+}

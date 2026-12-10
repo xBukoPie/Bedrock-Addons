@@ -1,0 +1,112 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "byvb:burned_log",
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "minecraft:material_instances": {
+        "up": {
+          "texture": "byvb_burned_log_up"
+        },
+        "down": {
+          "texture": "byvb_burned_log_up"
+        },
+        "north": {
+          "texture": "byvb_burned_log_sides"
+        },
+        "east": {
+          "texture": "byvb_burned_log_sides"
+        },
+        "south": {
+          "texture": "byvb_burned_log_sides"
+        },
+        "west": {
+          "texture": "byvb_burned_log_sides"
+        }
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 30,
+        "item_specific_speeds": [
+          {
+            "item": "wooden_axe",
+            "destroy_speed": 20
+          },
+          {
+            "item": "iron_axe",
+            "destroy_speed": 3
+          },
+          {
+            "item": "stone_axe",
+            "destroy_speed": 10
+          },
+          {
+            "item": "golden_axe",
+            "destroy_speed": 1
+          },
+          {
+            "item": "diamond_axe",
+            "destroy_speed": 2
+          },
+          {
+            "item": "netherite_axe",
+            "destroy_speed": 0
+          }
+        ]
+      },
+      "minecraft:light_dampening": 15,
+      "minecraft:light_emission": 0,
+      "minecraft:map_color": "#594C4C",
+      "minecraft:flammable": true
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'west' || q.block_state('minecraft:block_face') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              90
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'down' || q.block_state('minecraft:block_face') == 'up'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'north' || q.block_state('minecraft:block_face') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

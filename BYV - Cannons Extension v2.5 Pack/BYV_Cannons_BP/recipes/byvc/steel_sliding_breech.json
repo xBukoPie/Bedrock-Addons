@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "byvc:craft_steel_sliding_breech"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "SSS",
+      "SPS",
+      " C "
+    ],
+    "key": {
+      "S": {
+        "item": "byvc:steel_ingot"
+      },
+      "P": {
+        "item": "minecraft:piston"
+      },
+      "C": {
+        "item": "minecraft:copper_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "byvc:steel_ingot"
+      }
+    ],
+    "result": {
+      "item": "cbc:steel_sliding_breech",
+      "count": 1
+    }
+  }
+}

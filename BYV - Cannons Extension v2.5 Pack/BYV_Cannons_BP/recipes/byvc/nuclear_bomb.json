@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "byvc:craft_nuclear_bomb"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "DSD",
+      "SNS",
+      "DSD"
+    ],
+    "key": {
+      "D": {
+        "item": "minecraft:diamond_block"
+      },
+      "S": {
+        "item": "byvc:steel_ingot"
+      },
+      "N": {
+        "item": "minecraft:nether_star"
+      }
+    },
+    "unlock": [
+      {
+        "item": "byvc:steel_ingot"
+      }
+    ],
+    "result": {
+      "item": "byvb:nuclear_bomb",
+      "count": 1
+    }
+  }
+}
