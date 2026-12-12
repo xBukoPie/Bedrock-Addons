@@ -10,7 +10,7 @@ const BYV_BYPASS=new Set(["rc_bv:glue","rc_bv:honey_glue"]);
 const PARTS=getCannonPartIds(),PART_IDS=new Set(Object.values(PARTS));
 const DIRS={north:{x:0,y:0,z:-1},south:{x:0,y:0,z:1},east:{x:1,y:0,z:0},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}};
 const ORIENT={north:[0,-90],south:[180,-90],east:[90,-90],west:[-90,-90],up:[0,0],down:[0,180]};
-const locks=new Set(),cooldowns=new Map(),seatInput=new Map(),pairTicks=new Map();
+const locks=new Set(),cooldowns=new Map(),pairTicks=new Map();
 function valid(e){try{const s=e?.isValid;return typeof s==="function"?s.call(e):s===true;}catch{return false;}}
 function prop(e,k){try{return Number(e.getProperty("rc_bv:"+k))||0;}catch{return 0;}}
 function key(p){return `${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.z)}`;}
@@ -112,7 +112,7 @@ function findCannon(player,targetBlock,targetEntity){
  }return best;
 }
 function mobileConfigKey(seat,breech){const p=restorationPosition(seat,breech.offset);return `bvc:breech:${seat.dimension.id}:${p.x},${p.y},${p.z}:config`;}
-const COLOR_OPTIONS=["Undefined","White","Orange","Magenta","Yellow","Lime","Pink","Gray","Light Gray","Cyan","Purple","Blue","Brown","Green","Red","Black"];
+const COLOR_OPTIONS=["Undefined","White","Orange","Magenta","Light Blue","Yellow","Lime","Pink","Gray","Light Gray","Cyan","Purple","Blue","Brown","Green","Red","Black"];
 function readConfig(cannon){
  let raw;try{raw=cannon.breech.entity.getDynamicProperty(CONFIG_KEY);}catch{}
  if(typeof raw!=="string")try{raw=world.getDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech));}catch{}
@@ -197,15 +197,6 @@ function queue(player,cannon,action="interact"){
  }catch(e){try{player.sendMessage(`§c[BYV Cannons Reforged] ${e}`);}catch{}}
  finally{locks.delete(id);cooldowns.set(id,system.currentTick);}});
 }
-function pollSeatControls(){
- for(const player of world.getAllPlayers())try{
-  const mount=player.getComponent("minecraft:riding")?.entityRidingOn;if(!valid(mount)||mount.typeId!==SEAT)continue;
-  const mv=player.inputInfo.getMovementVector(),next={forward:mv.y>.3,back:mv.y<-.3,left:mv.x>.3,right:mv.x<-.3,jump:player.inputInfo.getButtonState(InputButton.Jump)===ButtonState.Pressed};
-  const previous=seatInput.get(player.id)??{};
-  for(const cannon of scanSeat(mount)){const cfg=readConfig(cannon);if(cfg.mode==="seat"&&Object.keys(next).some(k=>next[k]&&!previous[k]&&cfg.actions[k]==="fire"))queue(player,cannon);}
-  seatInput.set(player.id,next);
- }catch{}
-}
 export function registerVehicleBridge(){
  world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
   try{const {player,block,itemStack}=event,id=itemStack?.typeId;if(!player||!block||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
@@ -234,7 +225,7 @@ export function registerVehicleBridge(){
   }catch{}
  });
  world.afterEvents.entitySpawn?.subscribe(event=>{const seat=event.entity;if(seat?.typeId!==SEAT)return;for(const delay of [1,2,3,5,10])system.runTimeout(()=>{try{if(valid(seat))scanSeat(seat);}catch{}},delay);});
- system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}pollSeatControls();},1);
+ system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}},1);
  world.beforeEvents.playerLeave?.subscribe(event=>restoreWirelessControl(event.player));
  world.afterEvents.playerSpawn?.subscribe(event=>restoreWirelessControl(event.player));
 }
