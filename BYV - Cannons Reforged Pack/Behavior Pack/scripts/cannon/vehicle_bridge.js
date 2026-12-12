@@ -151,9 +151,9 @@ export function registerVehicleBridge(){
   }catch{}
  });
  world.afterEvents.playerInteractWithEntity?.subscribe(event=>{
-  try{const {player,target,itemStack}=event,id=itemStack?.typeId;if(!player||target?.typeId!==MOVABLE||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
+  try{const {player,target,itemStack}=event,id=itemStack?.typeId;if(!player||target?.typeId!==MOVABLE||![ROUND_ITEM,WRENCH].includes(id))return;
    const cannon=findCannon(player,undefined,target);if(!cannon)return;
-   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS)queue(player,cannon,"pair");else queue(player,cannon);
+   if(id===WRENCH)queue(player,cannon,"settings");else queue(player,cannon);
   }catch{}
  });
  world.afterEvents.itemUse.subscribe(event=>{
@@ -164,4 +164,3 @@ export function registerVehicleBridge(){
  });
  world.afterEvents.entitySpawn?.subscribe(event=>{const seat=event.entity;if(seat?.typeId!==SEAT)return;for(const delay of [1,2,3,5,10])system.runTimeout(()=>{try{if(valid(seat))scanSeat(seat);}catch{}},delay);});
  system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}},5);
-}
