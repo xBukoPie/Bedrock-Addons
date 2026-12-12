@@ -1,7 +1,8 @@
 import { system } from "@minecraft/server";
+import { registerBreechComponent } from "./cannon/breech_component.js";
 
-// Keep runtime registration separate from the pure assembly and tuning modules.
-// The first milestone intentionally registers no gameplay components yet.
-system.run(() => {
-  console.warn("[BYV Cannons Reforged] Core initialized; cannon gameplay components are not yet registered.");
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
+  registerBreechComponent(blockComponentRegistry);
 });
+
+console.warn("[BYV Cannons Reforged] Core initialized.");

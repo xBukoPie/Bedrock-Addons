@@ -12,7 +12,11 @@ An independent recreation and improvement of the cannon systems used with Build 
 
 ## Current milestone
 
-The initial code milestone establishes the pack manifests, a pure cannon assembly scanner, a pure barrel-length progression model, and Node-based unit tests. It does not yet provide placeable cannon blocks or a playable firing loop.
+The pack now has Behavior/Resource Pack manifests, four prototype placeable blocks, a breech interaction that inspects the assembly, a configurable barrel-length progression model, and pure Node.js unit tests. The block appearance is temporary. Loading, firing, projectile flight, BYV moving-contraption integration, and original art assets remain future milestones.
+
+## Range tuning
+
+The initial range profile is intentionally provisional: each valid barrel section adds a fixed in-game travel budget, up to the supported assembly limit. These values are game-balance settings, not real-world performance calculations, and will need tuning in the game.
 
 ## Development
 
@@ -22,7 +26,7 @@ Run the framework tests from this directory:
 npm test
 ```
 
-The core modules are deliberately independent of the Minecraft runtime so their rules can be verified without a game session.
+The core modules are independent of the Minecraft runtime so their rules can be verified without a game session.
 
 ## Compatibility
 

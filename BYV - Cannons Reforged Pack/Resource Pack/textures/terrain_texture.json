@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "bvc_resources",
+  "texture_name": "atlas.terrain",
+  "texture_data": {
+    "bvc_steel": {
+      "textures": "textures/blocks/iron_block"
+    }
+  }
+}
