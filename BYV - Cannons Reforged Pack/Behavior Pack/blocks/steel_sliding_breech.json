@@ -44,7 +44,7 @@
       },
       "minecraft:map_color": "#5a5a5a",
       "minecraft:redstone_consumer": {
-        "min_power": 1,
+        "min_power": 0,
         "propagates_power": false
       },
       "bvc:cannon_breech": {},
