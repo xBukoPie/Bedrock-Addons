@@ -4,6 +4,7 @@ import {getCannonDirection,getProjectileOrigin} from "./projectile_math.js";
 import {spawnProjectile} from "./projectiles.js";
 function shakeNearby(dimension,origin){try{for(const player of dimension.getPlayers({location:origin,maxDistance:20})){try{player.runCommand("camerashake add @s 0.7 0.25 positional");}catch{}}}catch{}}
 export function fireCannon({block,player,assembly}){
+ if(!block||block.typeId!=="bvc:steel_sliding_breech"||block.permutation.getState("bvc:loaded")!==true)return {ok:false,reason:"breech-not-loaded"};
  const facing=block.permutation.getState("minecraft:facing_direction"),direction=getCannonDirection(facing);
  const origin=getProjectileOrigin(assembly.muzzlePosition??assembly.lastPartPosition,facing);
  if(!direction||!origin)return {ok:false,reason:"invalid-cannon-facing"};
