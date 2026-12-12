@@ -3,4 +3,5 @@ tile.bvc:steel_cannon_chamber.name=Steel Cannon Chamber
 tile.bvc:steel_cannon_barrel.name=Steel Cannon Barrel
 tile.bvc:steel_cannon_end.name=Steel Cannon Muzzle
 item.bvc:cannon_round.name=Cannon Round
+item.bvc:cannon_controller.name=Cannon Controller
 entity.bvc:cannon_projectile.name=Cannon Projectile
