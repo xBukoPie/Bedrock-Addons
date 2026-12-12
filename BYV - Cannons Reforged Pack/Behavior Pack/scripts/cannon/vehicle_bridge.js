@@ -1,5 +1,5 @@
-import {ItemStack,world,system,EquipmentSlot,InputButton,ButtonState,InputPermissionCategory} from "@minecraft/server";
-import {ActionFormData,ModalFormData} from "@minecraft/server-ui";
+import {ItemStack,world,system,EquipmentSlot} from "@minecraft/server";
+import {ModalFormData} from "@minecraft/server-ui";
 import {inspectCannon,getCannonPartIds} from "./assembly.js";
 import {getCannonProfile} from "./range.js";
 import {spawnProjectile} from "./projectiles.js";
@@ -10,7 +10,7 @@ const BYV_BYPASS=new Set(["rc_bv:glue","rc_bv:honey_glue"]);
 const PARTS=getCannonPartIds(),PART_IDS=new Set(Object.values(PARTS));
 const DIRS={north:{x:0,y:0,z:-1},south:{x:0,y:0,z:1},east:{x:1,y:0,z:0},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}};
 const ORIENT={north:[0,-90],south:[180,-90],east:[90,-90],west:[-90,-90],up:[0,0],down:[0,180]};
-const locks=new Set(),cooldowns=new Map(),seatInput=new Map(),wirelessSessions=new Map(),wirelessInput=new Map(),pairTicks=new Map();
+const locks=new Set(),cooldowns=new Map(),seatInput=new Map(),pairTicks=new Map();
 function valid(e){try{const s=e?.isValid;return typeof s==="function"?s.call(e):s===true;}catch{return false;}}
 function prop(e,k){try{return Number(e.getProperty("rc_bv:"+k))||0;}catch{return 0;}}
 function key(p){return `${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.z)}`;}
@@ -112,148 +112,66 @@ function findCannon(player,targetBlock,targetEntity){
  }return best;
 }
 function mobileConfigKey(seat,breech){const p=restorationPosition(seat,breech.offset);return `bvc:breech:${seat.dimension.id}:${p.x},${p.y},${p.z}:config`;}
-const KEY_OPTIONS=[["forward","⇧ W · Forward"],["back","⇩ S · Backward"],["left","⇦ A · Left"],["right","⇨ D · Right"],["jump","⇡ Space · Jump"]];
-const COLOR_OPTIONS=["White","Orange","Magenta","Light Blue","Yellow","Lime","Pink","Gray","Light Gray","Cyan","Purple","Blue","Brown","Green","Red","Black"];
-
+const COLOR_OPTIONS=["Undefined","White","Orange","Magenta","Yellow","Lime","Pink","Gray","Light Gray","Cyan","Purple","Blue","Brown","Green","Red","Black"];
 function readConfig(cannon){
  let raw;try{raw=cannon.breech.entity.getDynamicProperty(CONFIG_KEY);}catch{}
  if(typeof raw!=="string")try{raw=world.getDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech));}catch{}
- try{const v=JSON.parse(raw??"{}");if(v&&["manual","seat","redstone","wireless"].includes(v.mode))return {mode:v.mode,trigger:v.trigger==="redstone"?"redstone":"manual",color:COLOR_OPTIONS.includes(v.color)?v.color:"White",actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
- return {mode:"manual",trigger:"manual",color:"White",actions:{jump:"fire"}};
+ try{const v=JSON.parse(raw??"{}");return {mode:v.mode==="redstone"?"redstone":"controller",color:COLOR_OPTIONS.includes(v.color)?v.color:"Undefined"};}catch{return {mode:"controller",color:"Undefined"};}
 }
 function writeConfig(cannon,cfg){
- const clean={mode:["manual","seat","redstone","wireless"].includes(cfg.mode)?cfg.mode:"manual",trigger:cfg.mode==="redstone"?"redstone":"manual",color:COLOR_OPTIONS.includes(cfg.color)?cfg.color:"White",actions:{}};
- for(const [k] of KEY_OPTIONS)if(cfg.actions?.[k]==="fire")clean.actions[k]="fire";
+ const clean={mode:cfg.mode==="redstone"?"redstone":"controller",color:COLOR_OPTIONS.includes(cfg.color)?cfg.color:"Undefined"};
  const raw=JSON.stringify(clean);cannon.breech.entity.setDynamicProperty(CONFIG_KEY,raw);world.setDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech),raw);return clean;
 }
 function syncConfig(seat,breech){
- const e=breech.entity,key=mobileConfigKey(seat,breech);let raw;
- try{raw=e.getDynamicProperty(CONFIG_KEY);}catch{}
+ const e=breech.entity,key=mobileConfigKey(seat,breech);let raw;try{raw=e.getDynamicProperty(CONFIG_KEY);}catch{}
  if(typeof raw!=="string")try{raw=world.getDynamicProperty(key);}catch{}
  if(typeof raw==="string")try{e.setDynamicProperty(CONFIG_KEY,raw);}catch{}
- else try{const fallback=JSON.stringify({mode:"manual",trigger:"manual",color:"White",actions:{jump:"fire"}});e.setDynamicProperty(CONFIG_KEY,fallback);world.setDynamicProperty(key,fallback);}catch{}
+ else try{const fallback=JSON.stringify({mode:"controller",color:"Undefined"});e.setDynamicProperty(CONFIG_KEY,fallback);world.setDynamicProperty(key,fallback);}catch{}
  try{world.setDynamicProperty(key,e.getDynamicProperty(CONFIG_KEY));}catch{}
 }
 async function openSettings(player,cannon){
  if(!valid(player)||!valid(cannon?.breech?.entity))return;
- let cfg=readConfig(cannon);
- if(!ui.CustomForm||!ui.ObservableBoolean||!ui.ObservableString)return fallbackSettings(player,cannon,cfg);
- const title=new ui.ObservableString("Cannon - Settings"),form=new ui.CustomForm(player,title);
- const pages=Object.fromEntries(["main","keys","action","source","color"].map(key=>[key,{visible:new ui.ObservableBoolean(key==="main")}])); 
- const status=new ui.ObservableString(""),keySummary=new ui.ObservableString(""),sourceSummary=new ui.ObservableString(""),colorSummary=new ui.ObservableString("");
- const actionLabels=Object.fromEntries(KEY_OPTIONS.map(([key])=>[key,new ui.ObservableString("")]));
- const actionButtons=Object.fromEntries(KEY_OPTIONS.map(([key])=>[key,new ui.ObservableString("")]));
- const noAction=new ui.ObservableBoolean(true),fireAction=new ui.ObservableBoolean(false),selected={key:"jump"};
- const refresh=()=>{
-  keySummary.setData("§e"+(KEY_OPTIONS.filter(([key])=>cfg.actions[key]==="fire").map(([,label])=>label).join(" / ")||"No action"));
-  sourceSummary.setData("§e"+({manual:"Manual",seat:"BYV Controller",redstone:"Redstone",wireless:"Cannon Controller"})[cfg.mode]);
-  colorSummary.setData("§e"+cfg.color);
-  noAction.setData(cfg.actions[selected.key]!=="fire");fireAction.setData(cfg.actions[selected.key]==="fire");
-  for(const [key] of KEY_OPTIONS){const active=cfg.actions[key]==="fire";actionLabels[key].setData(active?"§aFire":"§8No action");actionButtons[key].setData(active?"Change action":"Assign action");}
- };
- const save=patch=>{try{cfg=writeConfig(cannon,{...cfg,...patch});status.setData("§aSettings saved");refresh();}catch(error){status.setData("§c"+String(error));}};
- const go=page=>{for(const key in pages)pages[key].visible.setData(key===page);title.setData("Cannon - "+({main:"Settings",keys:"Buttons",action:KEY_OPTIONS.find(x=>x[0]===selected.key)?.[1]??"Action",source:"Control",color:"Color"}[page]));refresh();};
- const section=(page,heading,description)=>{const visible=pages[page];form.spacer(visible);form.header(heading,visible);form.spacer(visible);if(description){form.label(description,visible);form.spacer(visible);}return visible;};
- const back=page=>{form.spacer(pages[page]);form.divider(pages[page]);form.button("Back",()=>go(page==="action"?"keys":"main"),pages[page]);};
- const main=pages.main;form.spacer(main);form.label("§7Configure the controls for this cannon. Manual loading remains available.",main);form.spacer(main);form.divider(main);
- form.header("Button",main);form.spacer(main);form.label(keySummary,main);form.button("Change button",()=>go("keys"),main);form.spacer(main);form.divider(main);
- form.header("Control",main);form.spacer(main);form.label(sourceSummary,main);form.button("Signal source",()=>go("source"),main);form.spacer(main);form.divider(main);
- form.header("Color",main);form.spacer(main);form.label(colorSummary,main);form.button("Change color",()=>go("color"),main);form.spacer(main);form.label(status,main);form.divider(main);form.button("Close",()=>form.close(),main);
- const keys=section("keys","What each button does","§7Select a key and assign its action.");
- for(const [key,label] of KEY_OPTIONS){form.label("§l§e"+label,keys);form.spacer(keys);form.label(actionLabels[key],keys);form.spacer(keys);form.button(actionButtons[key],()=>{selected.key=key;go("action");},keys);form.divider(keys);form.spacer(keys);}back("keys");
- const actions=section("action","Action for button","§7Fire uses the cannon's manual load. One shot per press. It does not fire when this option is selected.");
- form.button("No action",()=>save({actions:{...cfg.actions,[selected.key]:undefined}}),{visible:actions.visible,disabled:noAction});
- form.button("Fire",()=>save({actions:{...cfg.actions,[selected.key]:"fire"}}),{visible:actions.visible,disabled:fireAction});form.spacer(actions);form.label(status,actions);back("action");
- const source=section("source","Signal source","§7Choose how this cannon receives its firing input.");
- for(const [mode,label] of [["manual","Manual"],["seat","BYV Controller"],["wireless","Cannon Controller"],["redstone","Redstone"]])form.button(label,()=>save({mode}),{visible:source.visible,disabled:cfg.mode===mode});form.label(status,source);back("source");
- const color=section("color","Cannon color","§7Choose the display color for this cannon.");
- for(const value of COLOR_OPTIONS)form.button(value,()=>save({color:value}),{visible:color.visible,disabled:cfg.color===value});form.label(status,color);back("color");
- refresh();const outcome=await form.show();if(outcome?.canceled&&String(outcome.cancelationReason)==="UserBusy")throw Error("Close the other interface and interact again.");
+ const cfg=readConfig(cannon),loaded=syncLoad(cannon.seat,cannon.breech);
+ const r=await new ModalFormData().title("Mobile Cannon - "+(loaded?"Loaded":"Empty"))
+  .dropdown("Control",["Redstone","Controller"],{defaultValueIndex:cfg.mode==="redstone"?0:1})
+  .dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:COLOR_OPTIONS.indexOf(cfg.color)}).show(player);
+ if(r.canceled)return;writeConfig(cannon,{mode:r.formValues[0]===0?"redstone":"controller",color:COLOR_OPTIONS[r.formValues[1]]});
 }
-async function fallbackSettings(player,cannon,cfg){
- const form=new ModalFormData().title("Steel Sliding Breech - Settings")
-  .dropdown("Trigger source",["Manual interaction","BYV controller","Cannon Controller","Redstone"],{defaultValueIndex:["manual","seat","wireless","redstone"].indexOf(cfg.mode)})
-  .dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:COLOR_OPTIONS.indexOf(cfg.color)})
-  .toggle("Forward", {defaultValue:cfg.actions.forward==="fire"})
-  .toggle("Backward", {defaultValue:cfg.actions.back==="fire"})
-  .toggle("Left", {defaultValue:cfg.actions.left==="fire"})
-  .toggle("Right", {defaultValue:cfg.actions.right==="fire"})
-  .toggle("Jump", {defaultValue:cfg.actions.jump==="fire"});
- const result=await form.show(player);if(result.canceled)return;
- const [mode,color,...toggles]=result.formValues,actions={};KEY_OPTIONS.forEach(([k],i)=>{if(toggles[i]===true)actions[k]="fire";});
- writeConfig(cannon,{mode:["manual","seat","wireless","redstone"][mode],color:COLOR_OPTIONS[color],actions});
-}
+function controllerColor(item){try{const c=item?.getDynamicProperty("bvc:controller_color");return COLOR_OPTIONS.includes(c)?c:"Undefined";}catch{return "Undefined";}}
+function readWirelessLinks(item){try{const a=JSON.parse(item?.getDynamicProperty(LINK_KEY)??"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,16):[];}catch{return [];}}
+function heldWireless(player){const inv=player.getComponent("minecraft:inventory")?.container,item=inv?.getItem(player.selectedSlotIndex);return item?.typeId===WIRELESS?{inventory:inv,item,links:readWirelessLinks(item)}:undefined;}
 function pairWireless(player,cannon){
- const inv=player.getComponent("minecraft:inventory")?.container,slot=player.selectedSlotIndex,item=inv?.getItem(slot);if(item?.typeId!==WIRELESS)return;
- let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links))links=[];
- if(!links.includes(cannon.breech.entity.id)){if(links.length>=16){player.sendMessage("§cThis controller already has 16 linked cannons.");return;}links.push(cannon.breech.entity.id);}
- const clean=[...new Set(links)].slice(0,16);item.setDynamicProperty(LINK_KEY,JSON.stringify(clean));
- try{item.setLore(["§7BYV Cannons Reforged","§7Linked cannons: "+clean.length+"/16","§8Interact with a cannon to link it.","§8Use in the air to activate control.","§8Sneak to deactivate control."]);}catch{}
- inv.setItem(slot,item);writeConfig(cannon,{...readConfig(cannon),mode:"wireless"});
- pairTicks.set(player.id,system.currentTick);
- player.sendMessage("§aCannon linked to Cannon Controller.");
+ const held=heldWireless(player);if(!held)return;
+ const cannonColor=readConfig(cannon).color,deviceColor=controllerColor(held.item);
+ if(cannonColor!==deviceColor){player.sendMessage("§cColor mismatch. Set both the cannon and controller to the same color.");return;}
+ const links=held.links;if(!links.includes(cannon.breech.entity.id)){if(links.length>=16){player.sendMessage("§cThis controller already has 16 linked cannons.");return;}links.push(cannon.breech.entity.id);}
+ held.item.setDynamicProperty(LINK_KEY,JSON.stringify([...new Set(links)].slice(0,16)));
+ try{held.item.setLore(["§7BYV Cannons Reforged","§7Linked cannons: "+links.length+"/16","§7Color: "+deviceColor,"§8Right-use: fire linked cannons.","§8Crouch-use: controller settings."]);}catch{}
+ held.inventory.setItem(player.selectedSlotIndex,held.item);writeConfig(cannon,{...readConfig(cannon),mode:"controller"});
+ pairTicks.set(player.id,system.currentTick);player.sendMessage("§aCannon linked. Controller and cannon colors match.");
 }
-function readWirelessLinks(item){
- if(item?.typeId!==WIRELESS)return [];
- try{const value=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");return Array.isArray(value)?value.filter(x=>typeof x==="string").slice(0,16):[];}catch{return [];}
+function openControllerSettings(player){
+ const held=heldWireless(player);if(!held)return;
+ const found=seatsNear(player).flatMap(s=>scanSeat(s)).filter(c=>held.links.includes(c.breech.entity.id));
+ const states=held.links.map(id=>{const c=found.find(x=>x.breech.entity.id===id);return c?(syncLoad(c.seat,c.breech)?"Loaded":"Empty"):"Unavailable";});
+ const status=!held.links.length?"Not linked":states.every(s=>s==="Loaded")?"Loaded":states.every(s=>s==="Empty")?"Empty":states.join(" / ");
+ new ModalFormData().title("Cannon Controller - "+status).dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:COLOR_OPTIONS.indexOf(controllerColor(held.item))}).show(player).then(r=>{
+  if(r.canceled)return;const inv=player.getComponent("minecraft:inventory")?.container,item=inv?.getItem(player.selectedSlotIndex);if(item?.typeId!==WIRELESS)return;
+  const color=COLOR_OPTIONS[r.formValues[0]];item.setDynamicProperty("bvc:controller_color",color);
+  try{item.setLore(["§7BYV Cannons Reforged","§7Linked cannons: "+held.links.length+"/16","§7Color: "+color,"§8Right-use: fire linked cannons.","§8Crouch-use: controller settings."]);}catch{}
+  inv.setItem(player.selectedSlotIndex,item);player.sendMessage("§aController color saved. Link to cannons of the same color.");
+ }).catch(e=>player.sendMessage("§cController settings failed: "+e));
 }
-function heldWireless(player){
- const inventory=player.getComponent("minecraft:inventory")?.container,item=inventory?.getItem(player.selectedSlotIndex);
- return item?.typeId===WIRELESS?{inventory,item,slot:player.selectedSlotIndex,links:readWirelessLinks(item)}:undefined;
-}
-function inputKeys(player){
- const movement=player.inputInfo.getMovementVector();
- return {forward:movement.y>.3,back:movement.y<-.3,left:movement.x>.3,right:movement.x<-.3,jump:player.inputInfo.getButtonState(InputButton.Jump)===ButtonState.Pressed};
-}
-function restoreWirelessControl(player,announce=false){
- const active=wirelessSessions.get(player.id);wirelessSessions.delete(player.id);wirelessInput.delete(player.id);
- let saved;try{saved=JSON.parse(player.getDynamicProperty("bvc:controller_permissions")??"null");}catch{}
- try{
-  if(saved&&typeof saved==="object"){
-   if(typeof saved.movement==="boolean")player.inputPermissions.setPermissionCategory(InputPermissionCategory.Movement,saved.movement);
-   if(typeof saved.jump==="boolean")player.inputPermissions.setPermissionCategory(InputPermissionCategory.Jump,saved.jump);
-  }
-  player.setDynamicProperty("bvc:controller_permissions",undefined);
- }catch{}
- if(announce&&active)try{player.onScreenDisplay.setActionBar("§7Cannon Controller deactivated");}catch{}
-}
-function startWirelessControl(player){
- if(wirelessSessions.has(player.id)){restoreWirelessControl(player,true);return;}
- if(system.currentTick-(pairTicks.get(player.id)??-1000)<8)return;
- const held=heldWireless(player);if(!held||held.links.length===0){player.sendMessage("§eLink the Cannon Controller to a cannon first.");return;}
- const nearby=seatsNear(player).flatMap(seat=>scanSeat(seat));
- const ready=nearby.filter(c=>held.links.includes(c.breech.entity.id)&&readConfig(c).mode==="wireless");
- if(!ready.length){player.sendMessage("§eNo linked cannon is available nearby.");return;}
- const mount=player.getComponent("minecraft:riding")?.entityRidingOn;
- try{
-  const movement=player.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.Movement);
-  const jump=player.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.Jump);
-  player.setDynamicProperty("bvc:controller_permissions",JSON.stringify({movement,jump}));
-  if(mount?.typeId===SEAT)player.inputPermissions.setPermissionCategory(InputPermissionCategory.Jump,false);
-  else{player.inputPermissions.setPermissionCategory(InputPermissionCategory.Movement,false);player.inputPermissions.setPermissionCategory(InputPermissionCategory.Jump,false);}
-  wirelessSessions.set(player.id,{links:held.links.slice(),dimension:player.dimension.id,mount:mount?.id??null});
-  wirelessInput.set(player.id,inputKeys(player));
-  player.onScreenDisplay.setActionBar("§aCannon Controller active §7· Move to fire assigned controls · Sneak to stop");
- }catch(error){restoreWirelessControl(player);player.sendMessage("§cUnable to activate Cannon Controller: "+String(error));}
-}
-function fireWireless(player,keys,links){
- const linked=Array.isArray(links)?links:heldWireless(player)?.links??[];
- if(!linked.length)return;
+function fireWireless(player){
+ const held=heldWireless(player);if(!held||!held.links.length){player.sendMessage("§eLink this controller to a mobile cannon first.");return;}
+ let found=0,ready=0;
  for(const seat of seatsNear(player))for(const cannon of scanSeat(seat)){
-  if(!linked.includes(cannon.breech.entity.id)||readConfig(cannon).mode!=="wireless")continue;
-  const cfg=readConfig(cannon);if(keys.some(key=>cfg.actions[key]==="fire"))queue(player,cannon);
+  if(!held.links.includes(cannon.breech.entity.id))continue;found++;
+  if(readConfig(cannon).color!==controllerColor(held.item))continue;
+  if(syncLoad(cannon.seat,cannon.breech)){queue(player,cannon);ready++;}
  }
-}
-function pollWirelessControl(){
- for(const player of world.getAllPlayers())try{
-  const active=wirelessSessions.get(player.id);if(!active)continue;
-  const held=heldWireless(player),mount=player.getComponent("minecraft:riding")?.entityRidingOn;
-  if(player.isSneaking||!held||JSON.stringify(held.links)!==JSON.stringify(active.links)||player.dimension.id!==active.dimension||(mount?.id??null)!==active.mount){restoreWirelessControl(player,true);continue;}
-  const next=inputKeys(player),previous=wirelessInput.get(player.id)??next,pressed=[];
-  for(const [key] of KEY_OPTIONS)if(next[key]&&!previous[key])pressed.push(key);
-  wirelessInput.set(player.id,next);if(pressed.length)fireWireless(player,pressed,active.links);
-  try{const activeKeys=KEY_OPTIONS.filter(([key])=>next[key]).map(([,label])=>label).join(" · ");player.onScreenDisplay.setActionBar("§aCannon Controller active§r§7"+(activeKeys?" · "+activeKeys:""));}catch{}
- }catch{restoreWirelessControl(player,true);}
+ if(!found)player.sendMessage("§eNo linked mobile cannons are available nearby.");
+ else if(!ready)player.sendMessage("§eNo matching linked cannons are Loaded.");
 }
 function interact(player,cannon){
  if(!cannon?.breech?.entity||!valid(cannon.breech.entity)||!valid(cannon.seat))return;
@@ -311,12 +229,12 @@ export function registerVehicleBridge(){
  world.afterEvents.itemUse.subscribe(event=>{
   try{const player=event.source,id=event.itemStack?.typeId;if(!player||player.typeId!=="minecraft:player")return;
    if(id===WRENCH){const hit=player.getBlockFromViewDirection({maxDistance:8}),cannon=findCannon(player,hit?.block);if(cannon)queue(player,cannon,"settings");return;}
-   if(id===WIRELESS){startWirelessControl(player);return;}
+   if(id===WIRELESS){if(player.isSneaking)openControllerSettings(player);else fireWireless(player);return;}
    if(id!==ROUND_ITEM)return;const cannon=findCannon(player);if(cannon)queue(player,cannon);
   }catch{}
  });
  world.afterEvents.entitySpawn?.subscribe(event=>{const seat=event.entity;if(seat?.typeId!==SEAT)return;for(const delay of [1,2,3,5,10])system.runTimeout(()=>{try{if(valid(seat))scanSeat(seat);}catch{}},delay);});
- system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}pollSeatControls();pollWirelessControl();},1);
+ system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}pollSeatControls();},1);
  world.beforeEvents.playerLeave?.subscribe(event=>restoreWirelessControl(event.player));
  world.afterEvents.playerSpawn?.subscribe(event=>restoreWirelessControl(event.player));
 }
