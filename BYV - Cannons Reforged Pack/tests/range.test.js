@@ -7,8 +7,8 @@ test("additional barrel sections increase the in-game travel budget", () => {
 });
 
 test("range is capped at the configured barrel count and distance", () => {
-  assert.equal(getRangeForBarrelCount(999), 220);
-  assert.equal(getRangeForBarrelCount(24), 220);
+  assert.equal(getRangeForBarrelCount(999), 268);
+  assert.equal(getRangeForBarrelCount(30), 268);
 });
 
 test("invalid and negative barrel counts safely produce the base distance", () => {
