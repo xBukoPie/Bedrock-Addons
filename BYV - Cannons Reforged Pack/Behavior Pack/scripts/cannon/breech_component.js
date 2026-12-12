@@ -7,11 +7,13 @@ const tracked=new Map(),redstoneState=new Map(),locks=new Set();
 function positionKey(block){const p=block.location;return `bvc:breech:${block.dimension.id}:${p.x},${p.y},${p.z}`;}
 function configKey(block){return positionKey(block)+":config";}
 function loadKey(block){return positionKey(block)+":loaded";}
-function readConfig(block){try{const v=world.getDynamicProperty(configKey(block));if(typeof v==="string"){const c=JSON.parse(v);if(c&&["manual","redstone"].includes(c.trigger))return {...c,actions:c.actions??{}};if(c&&["seat","wireless"].includes(c.mode))return {...c,trigger:"manual",actions:c.actions??{}};}}catch{}return {trigger:"manual",actions:{jump:"fire"}};}
+function readConfig(block){try{const v=world.getDynamicProperty(configKey(block));if(typeof v==="string"){const c=JSON.parse(v);if(c&&["manual","redstone"].includes(c.trigger))return {...c,actions:c.actions??{}};if(c&&["seat","wireless"].includes(c.mode))return {...c,trigger:"manual",actions:c.actions??{}};}}catch{}return {mode:"manual",trigger:"manual",color:"White",actions:{jump:"fire"}};}
 function writeConfig(block,cfg){
  let current={};try{current=JSON.parse(world.getDynamicProperty(configKey(block))??"{}");}catch{}
  const actions={};for(const [key] of KEY_OPTIONS)if(cfg.actions?.[key]==="fire")actions[key]="fire";
- world.setDynamicProperty(configKey(block),JSON.stringify({...current,mode:cfg.trigger==="redstone"?"redstone":"manual",trigger:cfg.trigger==="redstone"?"redstone":"manual",actions}));
+ const mode=["manual","seat","wireless","redstone"].includes(cfg.mode)?cfg.mode:(cfg.trigger==="redstone"?"redstone":"manual");
+ const color=COLOR_OPTIONS.includes(cfg.color)?cfg.color:"White";
+ world.setDynamicProperty(configKey(block),JSON.stringify({...current,mode,trigger:mode==="redstone"?"redstone":"manual",color,actions}));
 }
 function setLoaded(block,value){block.setPermutation(block.permutation.withState("bvc:loaded",value));world.setDynamicProperty(loadKey(block),value);}
 function syncLoadedState(block){try{const saved=world.getDynamicProperty(loadKey(block));const current=block.permutation.getState("bvc:loaded")===true;if(typeof saved==="boolean"&&saved!==current)block.setPermutation(block.permutation.withState("bvc:loaded",saved));}catch{}}
@@ -53,7 +55,7 @@ async function openConfiguration(block,player){
  const status=new ui.ObservableString(""),keySummary=new ui.ObservableString(""),sourceSummary=new ui.ObservableString(""),colorSummary=new ui.ObservableString("");
  const actionLabels=Object.fromEntries(KEY_OPTIONS.map(([key])=>[key,new ui.ObservableString("")]));
  const actionButtons=Object.fromEntries(KEY_OPTIONS.map(([key])=>[key,new ui.ObservableString("")]));
- const noAction=new ui.ObservableBoolean(true),fireAction=new ui.ObservableBoolean(false),canFire=new ui.ObservableBoolean(loaded);
+ const noAction=new ui.ObservableBoolean(true),fireAction=new ui.ObservableBoolean(false),fireDisabled=new ui.ObservableBoolean(!loaded);
  const selected={key:"jump"};
  const refresh=()=>{
   keySummary.setData("§e"+(KEY_OPTIONS.filter(([key])=>cfg.actions?.[key]==="fire").map(([,label])=>label).join(" / ")||"No action"));
@@ -71,11 +73,11 @@ async function openConfiguration(block,player){
  form.header("Control",main);form.spacer(main);form.label(sourceSummary,main);form.button("Signal source",()=>go("source"),main);form.spacer(main);form.divider(main);
  form.header("Color",main);form.spacer(main);form.label(colorSummary,main);form.button("Change color",()=>go("color"),main);form.spacer(main);
  if(loaded)form.button("Fire cannon",()=>{
-  if(block.permutation.getState("bvc:loaded")!==true){canFire.setData(false);status.setData("§eLoad a Cannon Round before firing.");return;}
+  if(block.permutation.getState("bvc:loaded")!==true){fireDisabled.setData(true);status.setData("§eLoad a Cannon Round before firing.");return;}
   const assembly=validAssembly(block);if(!assembly.valid){status.setData("§c"+assembly.reason);return;}
   const shot=fireCannon({block,player,assembly});if(!shot.ok){status.setData("§c"+shot.reason);return;}
-  canFire.setData(false);status.setData("§aFired. Reload the breech to fire again.");
- },{visible:main.visible,disabled:new ui.ObservableBoolean(false)});
+  fireDisabled.setData(true);status.setData("§aFired. Reload the breech to fire again.");
+ },{visible:main.visible,disabled:fireDisabled});
  form.label(status,main);form.divider(main);form.button("Close",()=>form.close(),main);
  const keys=section("keys","What each button does","§7Select a key and assign its action.");
  for(const [key,label] of KEY_OPTIONS){form.label("§l§e"+label,keys);form.spacer(keys);form.label(actionLabels[key],keys);form.spacer(keys);form.button(actionButtons[key],()=>{selected.key=key;go("action");},keys);form.divider(keys);form.spacer(keys);}back("keys");
