@@ -51,6 +51,10 @@ export function inspectCannon({ breechPosition, facing, readTypeId, maxBarrels =
     const position = offset(breechPosition, direction, distance);
     const typeId = readTypeId(position);
 
+    if (typeId === "bvc:unavailable") {
+      return { valid: false, reason: "unavailable-assembly-area", chambers, barrels, lastPartPosition };
+    }
+
     if (typeId === PARTS.chamber && phase === "barrels") {
       return { valid: false, reason: "chamber-after-barrel", chambers, barrels, lastPartPosition };
     }

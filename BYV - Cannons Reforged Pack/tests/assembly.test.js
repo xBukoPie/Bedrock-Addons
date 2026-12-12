@@ -61,3 +61,13 @@ test("enforces configured chamber and barrel limits", () => {
   assert.equal(tooManyChambers.reason, "too-many-chambers");
   assert.equal(tooManyBarrels.reason, "too-many-barrels");
 });
+
+test("does not accept an assembly when the next inspection area is unavailable", () => {
+  const result = inspectCannon({
+    breechPosition: origin,
+    facing: "east",
+    readTypeId: (position) => position.x === 0 ? ids.breech : position.x === 1 ? ids.barrel : "bvc:unavailable",
+  });
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "unavailable-assembly-area");
+});
