@@ -94,7 +94,7 @@ function scanSeat(seat){
   if(scans.length!==1)continue;const scan=scans[0],dir=DIRS[scan.facing],total=scan.chambers+scan.barrels+(scan.muzzlePosition?1:0),chain=[];
   for(let i=0;i<=total;i++){const p={x:breech.offset.x+dir.x*i,y:breech.offset.y+dir.y*i,z:breech.offset.z+dir.z*i},part=cells.get(key(p));if(part)chain.push(part);}
   if(chain.length<2)continue;const endPart=chain[chain.length-1],muzzle=partPose(seat,endPart)?.center,direction=worldDirection(seat,breech,dir);
-  if(!muzzle||!direction)continue;align(chain,scan.facing);syncLoad(seat,breech);result.push({seat,breech,scan,chain,muzzle,direction});
+  if(!muzzle||!direction)continue;align(chain,scan.facing);syncLoad(seat,breech);syncConfig(seat,breech);result.push({seat,breech,scan,chain,muzzle,direction});
  }return result;
 }
 function seatsNear(player){
@@ -111,14 +111,25 @@ function findCannon(player,targetBlock,targetEntity){
   const score=off*4+along*.02;if(!best||score<best.score)best={...cannon,score};
  }return best;
 }
+function mobileConfigKey(seat,breech){const p=restorationPosition(seat,breech.offset);return `bvc:breech:${seat.dimension.id}:${p.x},${p.y},${p.z}:config`;}
 function readConfig(cannon){
- try{const v=JSON.parse(cannon.breech.entity.getDynamicProperty(CONFIG_KEY)??"{}");if(v&&["manual","seat","wireless"].includes(v.mode))return {mode:v.mode,actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
+ let raw;try{raw=cannon.breech.entity.getDynamicProperty(CONFIG_KEY);}catch{}
+ if(typeof raw!=="string")try{raw=world.getDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech));}catch{}
+ try{const v=JSON.parse(raw??"{}");if(v&&["manual","seat","wireless"].includes(v.mode))return {mode:v.mode,actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
  return {mode:"manual",actions:{jump:"fire"}};
 }
 function writeConfig(cannon,cfg){
  const clean={mode:["manual","seat","wireless"].includes(cfg.mode)?cfg.mode:"manual",actions:{}};
  for(const k of ["forward","back","left","right","jump"])if(cfg.actions?.[k]==="fire")clean.actions[k]="fire";
- cannon.breech.entity.setDynamicProperty(CONFIG_KEY,JSON.stringify(clean));return clean;
+ const raw=JSON.stringify(clean);cannon.breech.entity.setDynamicProperty(CONFIG_KEY,raw);world.setDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech),raw);return clean;
+}
+function syncConfig(seat,breech){
+ const e=breech.entity,key=mobileConfigKey(seat,breech);let raw;
+ try{raw=e.getDynamicProperty(CONFIG_KEY);}catch{}
+ if(typeof raw!=="string")try{raw=world.getDynamicProperty(key);}catch{}
+ if(typeof raw==="string")try{e.setDynamicProperty(CONFIG_KEY,raw);}catch{}
+ else try{const fallback=JSON.stringify({mode:"manual",actions:{jump:"fire"}});e.setDynamicProperty(CONFIG_KEY,fallback);world.setDynamicProperty(key,fallback);}catch{}
+ try{world.setDynamicProperty(key,e.getDynamicProperty(CONFIG_KEY));}catch{}
 }
 async function openSettings(player,cannon){
  if(!valid(player)||!valid(cannon?.breech?.entity))return;const cfg=readConfig(cannon);
