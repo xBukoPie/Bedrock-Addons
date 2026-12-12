@@ -1,10 +1,10 @@
 import {ItemStack,world,system,EquipmentSlot,InputButton,ButtonState} from "@minecraft/server";
 import {ActionFormData,ModalFormData} from "@minecraft/server-ui";
 import {inspectCannon,getCannonPartIds} from "./assembly.js";
-import {getRangeForBarrelCount} from "./range.js";
+import {getCannonProfile} from "./range.js";
 import {spawnProjectile} from "./projectiles.js";
 const SEAT="rc_bv:controller_seat_entity",CHASSIS="rc_bv:vehicle_chassis",MOVABLE="rc_bv:movable_block";
-const ROUND_ITEM="bvc:cannon_round",WRENCH="rc_bv:wrench",WIRELESS="rc_bv:wireless_control";
+const ROUND_ITEM="bvc:cannon_round",WRENCH="rc_bv:wrench",WIRELESS="bvc:cannon_controller";
 const CONFIG_KEY="bvc:mobile_config",LINK_KEY="bvc:cannon_links";
 const BYV_BYPASS=new Set(["rc_bv:glue","rc_bv:honey_glue"]);
 const PARTS=getCannonPartIds(),PART_IDS=new Set(Object.values(PARTS));
@@ -199,9 +199,9 @@ function interact(player,cannon){
  if(loaded){
   if(player.isSneaking){try{saveLoad(cannon.seat,cannon.breech,false);}catch{player.sendMessage("§cUnable to unload this breech right now.");return;}const leftover=inventory.addItem(new ItemStack(ROUND_ITEM,1));if(leftover){try{saveLoad(cannon.seat,cannon.breech,true);}catch{}player.sendMessage("§cYour inventory is full. Make room before unloading.");return;}player.sendMessage("§eMobile cannon unloaded.");return;}
   const d=cannon.direction,m=cannon.muzzle;if(!d||!m){player.sendMessage("§cThe current muzzle pose could not be resolved.");return;}
-  const origin={x:m.x+d.x*.8,y:m.y+d.y*.8,z:m.z+d.z*.8},range=getRangeForBarrelCount(cannon.scan.barrels);
+  const origin={x:m.x+d.x*.8,y:m.y+d.y*.8,z:m.z+d.z*.8},profile=getCannonProfile(cannon.scan.barrels,cannon.scan.chambers);
   try{saveLoad(cannon.seat,cannon.breech,false);}catch{player.sendMessage("§cUnable to update the breech state; firing was cancelled.");return;}
-  const shot=spawnProjectile({dimension:cannon.seat.dimension,origin,direction:d,range,ownerId:player.id});if(!shot.ok){try{saveLoad(cannon.seat,cannon.breech,true);}catch{}player.sendMessage(`§cUnable to fire mobile cannon: ${shot.reason}.`);return;}
+  const shot=spawnProjectile({dimension:cannon.seat.dimension,origin,direction:d,range:profile.range,speed:profile.speed,ownerId:player.id});if(!shot.ok){try{saveLoad(cannon.seat,cannon.breech,true);}catch{}player.sendMessage(`§cUnable to fire mobile cannon: ${shot.reason}.`);return;}
   try{for(const nearby of cannon.seat.dimension.getPlayers({location:origin,maxDistance:20}))nearby.runCommand("camerashake add @s 0.7 0.25 positional");}catch{}return;
  }
  if(player.isSneaking)return;
