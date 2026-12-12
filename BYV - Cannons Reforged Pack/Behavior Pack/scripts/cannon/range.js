@@ -6,8 +6,8 @@
 export const DEFAULT_RANGE_PROFILE = Object.freeze({
   baseDistance: 28,
   distancePerBarrel: 8,
-  maxBarrels: 24,
-  maxDistance: 220,
+  maxBarrels: 30,
+  maxDistance: 268,
 });
 
 export function getRangeForBarrelCount(barrelCount, profile = DEFAULT_RANGE_PROFILE) {
