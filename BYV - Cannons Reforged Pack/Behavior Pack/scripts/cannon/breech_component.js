@@ -15,11 +15,11 @@ function assembly(b){return inspectCannon({breechPosition:b.location,facing:b.pe
 function track(b){if(b?.typeId!=="bvc:steel_sliding_breech")return;const p=b.location;tracked.set(`${b.dimension.id}:${p.x},${p.y},${p.z}`,{dimension:b.dimension,position:{x:p.x,y:p.y,z:p.z}});}
 function load(b,p,container,slot,item){
  if(b.permutation.getState("bvc:loaded")===true){
-  const k=p.id+":"+posKey(b),now=system.currentTick;
-  if(now-(loadedNoticeTicks.get(k)??-1000)>=20){loadedNoticeTicks.set(k,now);p.sendMessage("§eThis breech is already Loaded.");}
+  const k=p.id+":"+posKey(b);
+  if(loadedNoticeTicks.get(k)!==true){loadedNoticeTicks.set(k,true);p.sendMessage("§eThis breech is already Loaded.");}
   return;
  }
- const old=item.amount;try{setLoaded(b,true);container.setItem(slot,old>1?new ItemStack(ROUND_ITEM,old-1):undefined);p.sendMessage("§aCannon loaded.");}
+ const old=item.amount;try{setLoaded(b,true);loadedNoticeTicks.delete(p.id+":"+posKey(b));container.setItem(slot,old>1?new ItemStack(ROUND_ITEM,old-1):undefined);p.sendMessage("§aCannon loaded.");}
  catch(e){try{setLoaded(b,false);container.setItem(slot,item);}catch{}p.sendMessage("§cUnable to load cannon: "+e);}
 }
 async function settings(b,p){
