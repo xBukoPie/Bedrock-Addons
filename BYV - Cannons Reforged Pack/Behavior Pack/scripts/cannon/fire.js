@@ -1,3 +1,4 @@
+import {world} from "@minecraft/server";
 import {getRangeForBarrelCount} from "./range.js";
 import {getCannonDirection,getProjectileOrigin} from "./projectile_math.js";
 import {spawnProjectile} from "./projectiles.js";
