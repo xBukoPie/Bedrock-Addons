@@ -20,7 +20,7 @@ function load(b,p,container,slot,item){
 }
 async function settings(b,p){
  syncLoaded(b);const cfg=readConfig(b),loaded=b.permutation.getState("bvc:loaded")===true;
- const r=await new ModalFormData().title("Steel Sliding Breech - "+(loaded?"Loaded":"Empty"))
+ const r=await new ModalFormData().title("Steel Sliding Breech - Status: "+(loaded?"Loaded":"Empty"))
   .dropdown("Control",["Redstone","Controller"],{defaultValueIndex:cfg.mode==="redstone"?0:1})
   .dropdown("Color",COLORS,{defaultValueIndex:COLORS.indexOf(cfg.color)}).show(p);
  if(r.canceled)return;writeConfig(b,{mode:r.formValues[0]===0?"redstone":"controller",color:COLORS[r.formValues[1]]});p.sendMessage("§aBreech settings saved.");
