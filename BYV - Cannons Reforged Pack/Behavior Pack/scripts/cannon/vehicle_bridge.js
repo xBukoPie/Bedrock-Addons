@@ -10,7 +10,7 @@ const BYV_BYPASS=new Set(["rc_bv:glue","rc_bv:honey_glue"]);
 const PARTS=getCannonPartIds(),PART_IDS=new Set(Object.values(PARTS));
 const DIRS={north:{x:0,y:0,z:-1},south:{x:0,y:0,z:1},east:{x:1,y:0,z:0},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}};
 const ORIENT={north:[0,-90],south:[180,-90],east:[90,-90],west:[-90,-90],up:[0,0],down:[0,180]};
-const locks=new Set(),cooldowns=new Map(),pairTicks=new Map();
+const locks=new Set(),cooldowns=new Map();
 function valid(e){try{const s=e?.isValid;return typeof s==="function"?s.call(e):s===true;}catch{return false;}}
 function prop(e,k){try{return Number(e.getProperty("rc_bv:"+k))||0;}catch{return 0;}}
 function key(p){return `${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.z)}`;}
@@ -148,7 +148,7 @@ function pairWireless(player,cannon){
  held.item.setDynamicProperty(LINK_KEY,JSON.stringify([...new Set(links)].slice(0,16)));
  try{held.item.setLore(["§7BYV Cannons Reforged","§7Linked cannons: "+links.length+"/16","§7Color: "+deviceColor,"§8Right-use: fire linked cannons.","§8Crouch-use: controller settings."]);}catch{}
  held.inventory.setItem(player.selectedSlotIndex,held.item);writeConfig(cannon,{...readConfig(cannon),mode:"controller"});
- pairTicks.set(player.id,system.currentTick);player.sendMessage("§aCannon linked. Controller and cannon colors match.");
+ player.sendMessage("§aCannon linked. Controller and cannon colors match.");
 }
 function openControllerSettings(player){
  const held=heldWireless(player);if(!held)return;
@@ -167,7 +167,7 @@ function fireWireless(player){
  let found=0,ready=0;
  for(const seat of seatsNear(player))for(const cannon of scanSeat(seat)){
   if(!held.links.includes(cannon.breech.entity.id))continue;found++;
-  if(readConfig(cannon).color!==controllerColor(held.item))continue;
+  if(readConfig(cannon).mode!=="controller"||readConfig(cannon).color!==controllerColor(held.item))continue;
   if(syncLoad(cannon.seat,cannon.breech)){queue(player,cannon);ready++;}
  }
  if(!found)player.sendMessage("§eNo linked mobile cannons are available nearby.");
@@ -226,6 +226,4 @@ export function registerVehicleBridge(){
  });
  world.afterEvents.entitySpawn?.subscribe(event=>{const seat=event.entity;if(seat?.typeId!==SEAT)return;for(const delay of [1,2,3,5,10])system.runTimeout(()=>{try{if(valid(seat))scanSeat(seat);}catch{}},delay);});
  system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}},1);
- world.beforeEvents.playerLeave?.subscribe(event=>restoreWirelessControl(event.player));
- world.afterEvents.playerSpawn?.subscribe(event=>restoreWirelessControl(event.player));
-}
+ }
