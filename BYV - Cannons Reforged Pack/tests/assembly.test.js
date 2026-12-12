@@ -44,9 +44,9 @@ test("accepts chambers before barrels and an optional muzzle", () => {
 
 test("rejects a chamber placed after the barrel sequence starts", () => {
   const result = scan({ "0,64,0": ids.breech, "1,64,0": ids.barrel, "2,64,0": ids.chamber });
-  assert.equal(result.valid, true);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "chamber-after-barrel");
   assert.equal(result.barrels, 1);
-  assert.equal(result.chambers, 0);
 });
 
 test("rejects an assembly without a barrel", () => {
