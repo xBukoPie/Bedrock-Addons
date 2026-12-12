@@ -18,7 +18,15 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "bvc_muzzle",
+          "texture": "bvc_muzzle_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "bvc_muzzle_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "bvc_muzzle_bottom",
           "render_method": "opaque"
         }
       },

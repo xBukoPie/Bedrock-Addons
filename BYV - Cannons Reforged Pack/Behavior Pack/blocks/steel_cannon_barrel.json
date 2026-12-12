@@ -18,7 +18,15 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "bvc_barrel",
+          "texture": "bvc_barrel_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "bvc_barrel_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "bvc_barrel_bottom",
           "render_method": "opaque"
         }
       },

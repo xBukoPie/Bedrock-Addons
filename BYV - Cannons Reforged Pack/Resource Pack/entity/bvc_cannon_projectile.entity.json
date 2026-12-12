@@ -1,0 +1,10 @@
+{
+ "format_version":"1.10.0",
+ "minecraft:client_entity":{"description":{
+  "identifier":"bvc:cannon_projectile",
+  "materials":{"default":"entity_alphatest"},
+  "textures":{"default":"textures/entity/bvc_cannon_projectile"},
+  "geometry":{"default":"geometry.bvc_cannon_projectile"},
+  "render_controllers":["controller.render.bvc_cannon_projectile"]
+ }}
+}

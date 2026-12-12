@@ -18,7 +18,15 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "bvc_chamber",
+          "texture": "bvc_chamber_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "bvc_chamber_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "bvc_chamber_bottom",
           "render_method": "opaque"
         }
       },

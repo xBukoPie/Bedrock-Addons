@@ -24,7 +24,15 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "bvc_breech",
+          "texture": "bvc_breech_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "bvc_breech_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "bvc_breech_bottom",
           "render_method": "opaque"
         }
       },
