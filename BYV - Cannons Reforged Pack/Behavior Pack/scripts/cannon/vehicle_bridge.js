@@ -115,11 +115,11 @@ function mobileConfigKey(seat,breech){const p=restorationPosition(seat,breech.of
 function readConfig(cannon){
  let raw;try{raw=cannon.breech.entity.getDynamicProperty(CONFIG_KEY);}catch{}
  if(typeof raw!=="string")try{raw=world.getDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech));}catch{}
- try{const v=JSON.parse(raw??"{}");if(v&&["manual","seat","wireless"].includes(v.mode))return {mode:v.mode,actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
- return {mode:"manual",actions:{jump:"fire"}};
+ try{const v=JSON.parse(raw??"{}");if(v&&["manual","seat","wireless"].includes(v.mode))return {mode:v.mode,trigger:v.trigger==="redstone"?"redstone":"manual",actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
+ return {mode:"manual",trigger:"manual",actions:{jump:"fire"}};
 }
 function writeConfig(cannon,cfg){
- const clean={mode:["manual","seat","wireless"].includes(cfg.mode)?cfg.mode:"manual",actions:{}};
+ const clean={mode:["manual","seat","wireless"].includes(cfg.mode)?cfg.mode:"manual",trigger:cfg.trigger==="redstone"?"redstone":"manual",actions:{}};
  for(const k of ["forward","back","left","right","jump"])if(cfg.actions?.[k]==="fire")clean.actions[k]="fire";
  const raw=JSON.stringify(clean);cannon.breech.entity.setDynamicProperty(CONFIG_KEY,raw);world.setDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech),raw);return clean;
 }
@@ -128,7 +128,7 @@ function syncConfig(seat,breech){
  try{raw=e.getDynamicProperty(CONFIG_KEY);}catch{}
  if(typeof raw!=="string")try{raw=world.getDynamicProperty(key);}catch{}
  if(typeof raw==="string")try{e.setDynamicProperty(CONFIG_KEY,raw);}catch{}
- else try{const fallback=JSON.stringify({mode:"manual",actions:{jump:"fire"}});e.setDynamicProperty(CONFIG_KEY,fallback);world.setDynamicProperty(key,fallback);}catch{}
+ else try{const fallback=JSON.stringify({mode:"manual",trigger:"manual",actions:{jump:"fire"}});e.setDynamicProperty(CONFIG_KEY,fallback);world.setDynamicProperty(key,fallback);}catch{}
  try{world.setDynamicProperty(key,e.getDynamicProperty(CONFIG_KEY));}catch{}
 }
 async function openSettings(player,cannon){
