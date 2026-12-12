@@ -76,3 +76,54 @@ async function openConfiguration(block,player){
  for(const [trigger,label] of [["manual","Manual interaction"],["redstone","Redstone"]])form.button(label,()=>save({trigger}),{visible:source.visible,disabled:cfg.trigger===trigger});form.label(status,source);back("source");
  refresh();await form.show();
 }
+
+function trackBlock(block){
+ if(!block||block.typeId!=="bvc:steel_sliding_breech")return;
+ const p=block.location,key=`${block.dimension.id}:${p.x},${p.y},${p.z}`;
+ tracked.set(key,{dimension:block.dimension,position:{x:p.x,y:p.y,z:p.z}});
+}
+function interactBreech(block,player,itemStack){
+ if(!block||!player||block.typeId!=="bvc:steel_sliding_breech")return;
+ syncLoadedState(block);
+ const container=getInventory(player);if(!container){player.sendMessage("§cPlayer inventory is unavailable.");return;}
+ const slot=player.selectedSlotIndex,item=container.getItem(slot)??itemStack;
+ const loaded=block.permutation.getState("bvc:loaded")===true;
+ if(loaded){
+  if(player.isSneaking){unload(block,player,container);return;}
+  openConfiguration(block,player).catch(error=>player.sendMessage(`§cBreech settings failed: ${error}`));
+  return;
+ }
+ if(player.isSneaking){player.sendMessage("§eHold a Cannon Round and interact to load this breech.");return;}
+ if(item?.typeId!==ROUND_ITEM){player.sendMessage("§eHold a Cannon Round and interact to load this breech.");return;}
+ load(block,player,container,slot,item);
+}
+function pollRedstone(){
+ for(const [key,entry] of tracked){
+  try{
+   const block=entry.dimension.getBlock(entry.position);
+   if(!block||block.typeId!=="bvc:steel_sliding_breech"){tracked.delete(key);redstoneState.delete(key);continue;}
+   const power=typeof block.getRedstonePower==="function"?block.getRedstonePower():0;
+   const powered=Number.isFinite(power)&&power>0,previous=redstoneState.get(key)===true;
+   redstoneState.set(key,powered);
+   if(powered&&!previous&&readConfig(block).trigger==="redstone"&&block.permutation.getState("bvc:loaded")===true){
+    const assembly=validAssembly(block);
+    if(assembly.valid){const result=fireCannon({block,assembly});if(!result.ok)console.warn(`[BYV Cannons Reforged] Redstone firing failed: ${result.reason}`);}
+   }
+  }catch{}
+ }
+}
+export function registerBreechComponent(registry){
+ registry.registerCustomComponent("bvc:cannon_breech",{
+  onPlace(event){trackBlock(event.block);},
+ });
+ world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
+  try{
+   if(event.block?.typeId!=="bvc:steel_sliding_breech")return;
+   event.cancel=true;
+   const {block,player,itemStack}=event;
+   system.run(()=>{try{interactBreech(block,player,itemStack);}catch(error){try{player.sendMessage(`§cBreech interaction failed: ${error}`);}catch{}}});
+  }catch{}
+ });
+ world.afterEvents.playerPlaceBlock.subscribe(event=>trackBlock(event.block));
+ system.runInterval(pollRedstone,2);
+}
