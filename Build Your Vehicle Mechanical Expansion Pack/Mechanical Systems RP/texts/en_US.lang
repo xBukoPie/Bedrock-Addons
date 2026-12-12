@@ -1,8 +1,0 @@
-pack.name=Mechanical Systems RP
-pack.description=Resource Pack for the Build Your Vehicle Mechanical Expansion Pack.
-
-tile.mechanical_systems:interface_test_bench.name=Interface Test Bench
-tile.mechanical_systems:power_source.name=Power Source
-tile.mechanical_systems:rotary_motor.name=Rotary Motor
-tile.mechanical_systems:rotary_device.name=Rotary Device
-tile.mechanical_systems:control_console.name=Control Console
