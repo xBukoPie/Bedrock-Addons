@@ -186,7 +186,7 @@ async function fallbackSettings(player,cannon,cfg){
 function pairWireless(player,cannon){
  const inv=player.getComponent("minecraft:inventory")?.container,slot=player.selectedSlotIndex,item=inv?.getItem(slot);if(item?.typeId!==WIRELESS)return;
  let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links))links=[];
- if(!links.includes(cannon.breech.entity.id))links.push(cannon.breech.entity.id);
+ if(!links.includes(cannon.breech.entity.id)){if(links.length>=16){player.sendMessage("§cThis controller already has 16 linked cannons.");return;}links.push(cannon.breech.entity.id);}
  const clean=[...new Set(links)].slice(0,16);item.setDynamicProperty(LINK_KEY,JSON.stringify(clean));
  try{item.setLore(["§7BYV Cannons Reforged","§7Linked cannons: "+clean.length+"/16","§8Interact with a cannon to link it.","§8Use in the air to activate control.","§8Sneak to deactivate control."]);}catch{}
  inv.setItem(slot,item);writeConfig(cannon,{...readConfig(cannon),mode:"wireless"});
@@ -297,7 +297,7 @@ export function registerVehicleBridge(){
   try{const {player,block,itemStack}=event,id=itemStack?.typeId;if(!player||!block||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
    if(BYV_BYPASS.has(id)||(PART_IDS.has(block.typeId)&&id!==WIRELESS)||block.typeId==="rc_bv:controller_seat")return;
    const cannon=findCannon(player,block);if(!cannon)return;event.cancel=true;
-   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS)queue(player,cannon,"pair");else queue(player,cannon);
+   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS){pairTicks.set(player.id,system.currentTick);queue(player,cannon,"pair");}else queue(player,cannon);
   }catch{}
  });
  world.beforeEvents.playerInteractWithEntity?.subscribe(event=>{
@@ -309,7 +309,7 @@ export function registerVehicleBridge(){
  world.afterEvents.playerInteractWithEntity?.subscribe(event=>{
   try{const {player,target,itemStack}=event,id=itemStack?.typeId;if(!player||target?.typeId!==MOVABLE||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
    const cannon=findCannon(player,undefined,target);if(!cannon)return;
-   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS)queue(player,cannon,"pair");else queue(player,cannon);
+   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS){pairTicks.set(player.id,system.currentTick);queue(player,cannon,"pair");}else queue(player,cannon);
   }catch{}
  });
  world.afterEvents.itemUse.subscribe(event=>{
