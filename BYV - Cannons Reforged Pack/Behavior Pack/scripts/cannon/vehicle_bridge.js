@@ -10,7 +10,7 @@ const BYV_BYPASS=new Set(["rc_bv:glue","rc_bv:honey_glue"]);
 const PARTS=getCannonPartIds(),PART_IDS=new Set(Object.values(PARTS));
 const DIRS={north:{x:0,y:0,z:-1},south:{x:0,y:0,z:1},east:{x:1,y:0,z:0},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}};
 const ORIENT={north:[0,-90],south:[180,-90],east:[90,-90],west:[-90,-90],up:[0,0],down:[0,180]};
-const locks=new Set(),cooldowns=new Map();
+const locks=new Set(),cooldowns=new Map(),pairTicks=new Map();
 function valid(e){try{const s=e?.isValid;return typeof s==="function"?s.call(e):s===true;}catch{return false;}}
 function prop(e,k){try{return Number(e.getProperty("rc_bv:"+k))||0;}catch{return 0;}}
 function key(p){return `${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.z)}`;}
@@ -147,7 +147,7 @@ function pairWireless(player,cannon){
  const links=held.links;if(!links.includes(cannon.breech.entity.id)){if(links.length>=16){player.sendMessage("§cThis controller already has 16 linked cannons.");return;}links.push(cannon.breech.entity.id);}
  held.item.setDynamicProperty(LINK_KEY,JSON.stringify([...new Set(links)].slice(0,16)));
  try{held.item.setLore(["§7BYV Cannons Reforged","§7Linked cannons: "+links.length+"/16","§7Color: "+deviceColor,"§8Right-use: fire linked cannons.","§8Crouch-use: controller settings."]);}catch{}
- held.inventory.setItem(player.selectedSlotIndex,held.item);writeConfig(cannon,{...readConfig(cannon),mode:"controller"});
+ held.inventory.setItem(player.selectedSlotIndex,held.item);writeConfig(cannon,{...readConfig(cannon),mode:"controller"});pairTicks.set(player.id,system.currentTick);
  player.sendMessage("§aCannon linked. Controller and cannon colors match.");
 }
 function openControllerSettings(player){
@@ -163,6 +163,7 @@ function openControllerSettings(player){
  }).catch(e=>player.sendMessage("§cController settings failed: "+e));
 }
 function fireWireless(player){
+ if(system.currentTick-(pairTicks.get(player.id)??-1000)<5)return;
  const held=heldWireless(player);if(!held||!held.links.length){player.sendMessage("§eLink this controller to a mobile cannon first.");return;}
  let found=0,ready=0;
  for(const seat of seatsNear(player))for(const cannon of scanSeat(seat)){
