@@ -6,7 +6,7 @@
       "textures": "textures/items/bvc_cannon_round"
     },
     "bvc_cannon_controller": {
-      "textures": "textures/items/bvc_cannon_round"
+      "textures": "textures/items/bvc_cannon_controller"
     }
   }
 }
