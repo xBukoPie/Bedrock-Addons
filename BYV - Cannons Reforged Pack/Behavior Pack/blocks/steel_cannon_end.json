@@ -15,18 +15,18 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.bvc.steel_cannon_end",
       "minecraft:material_instances": {
-        "*": {
+        "bvc_muzzle_end": {
+          "texture": "bvc_muzzle_end",
+          "render_method": "opaque"
+        },
+        "bvc_muzzle_side": {
           "texture": "bvc_muzzle_side",
           "render_method": "opaque"
         },
-        "up": {
-          "texture": "bvc_muzzle_top",
-          "render_method": "opaque"
-        },
-        "down": {
-          "texture": "bvc_muzzle_bottom",
+        "*": {
+          "texture": "bvc_muzzle_side",
           "render_method": "opaque"
         }
       },
@@ -42,6 +42,80 @@
         "propagates_power": false
       },
       "bvc:auto_orient": {}
-    }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:facing_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:facing_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:facing_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:facing_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:facing_direction') == 'up'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:facing_direction') == 'down'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              180,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    ]
   }
 }

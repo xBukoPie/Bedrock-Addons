@@ -37,6 +37,18 @@
     },
     "bvc_muzzle_bottom": {
       "textures": "textures/blocks/bvc_muzzle_bottom"
+    },
+    "bvc_breech_end": {
+      "textures": "textures/blocks/bvc_breech_top"
+    },
+    "bvc_chamber_end": {
+      "textures": "textures/blocks/bvc_chamber_top"
+    },
+    "bvc_barrel_end": {
+      "textures": "textures/blocks/bvc_barrel_top"
+    },
+    "bvc_muzzle_end": {
+      "textures": "textures/blocks/bvc_muzzle_top"
     }
   }
 }
