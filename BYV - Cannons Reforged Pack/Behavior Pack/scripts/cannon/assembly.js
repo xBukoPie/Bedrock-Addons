@@ -51,7 +51,11 @@ export function inspectCannon({ breechPosition, facing, readTypeId, maxBarrels =
     const position = offset(breechPosition, direction, distance);
     const typeId = readTypeId(position);
 
-    if (typeId === PARTS.chamber && phase === "barrels") {\n      return { valid: false, reason: "chamber-after-barrel", chambers, barrels, lastPartPosition };\n    }\n\n    if (typeId === PARTS.chamber && phase === "chambers") {
+    if (typeId === PARTS.chamber && phase === "barrels") {
+      return { valid: false, reason: "chamber-after-barrel", chambers, barrels, lastPartPosition };
+    }
+
+    if (typeId === PARTS.chamber && phase === "chambers") {
       chambers += 1;
       lastPartPosition = position;
       if (chambers > maxChambers) {
