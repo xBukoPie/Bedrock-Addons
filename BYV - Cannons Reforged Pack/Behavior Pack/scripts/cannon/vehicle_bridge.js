@@ -284,7 +284,7 @@ function pollSeatControls(){
   const mount=player.getComponent("minecraft:riding")?.entityRidingOn;if(!valid(mount)||mount.typeId!==SEAT)continue;
   const mv=player.inputInfo.getMovementVector(),next={forward:mv.y>.3,back:mv.y<-.3,left:mv.x>.3,right:mv.x<-.3,jump:player.inputInfo.getButtonState(InputButton.Jump)===ButtonState.Pressed};
   const previous=seatInput.get(player.id)??{};
-  for(const cannon of scanSeat(mount)){const cfg=readConfig(cannon);if((cfg.mode==="seat"||cfg.mode==="wireless")&&Object.keys(next).some(k=>next[k]&&!previous[k]&&cfg.actions[k]==="fire"))queue(player,cannon);}
+  for(const cannon of scanSeat(mount)){const cfg=readConfig(cannon);if(cfg.mode==="seat"&&Object.keys(next).some(k=>next[k]&&!previous[k]&&cfg.actions[k]==="fire"))queue(player,cannon);}
   seatInput.set(player.id,next);
  }catch{}
 }
