@@ -1,5 +1,5 @@
 import {ItemStack,system,world} from "@minecraft/server";
-import {ModalFormData} from "@minecraft/server-ui";
+import {showBYVSettings} from "./settings_ui.js";
 import {inspectCannon} from "./assembly.js";
 import {fireCannon} from "./fire.js";
 const ROUND_ITEM="bvc:cannon_round",WRENCH="rc_bv:wrench";
@@ -24,10 +24,7 @@ function load(b,p,container,slot,item){
 }
 async function settings(b,p){
  syncLoaded(b);const cfg=readConfig(b),loaded=b.permutation.getState("bvc:loaded")===true;
- const r=await new ModalFormData().title("Steel Sliding Breech - Status: "+(loaded?"Loaded":"Empty"))
-  .dropdown("Control",["Redstone","Controller"],{defaultValueIndex:cfg.mode==="redstone"?0:1})
-  .dropdown("Color",COLORS,{defaultValueIndex:COLORS.indexOf(cfg.color)}).show(p);
- if(r.canceled)return;writeConfig(b,{mode:r.formValues[0]===0?"redstone":"controller",color:COLORS[r.formValues[1]]});p.sendMessage("§aBreech settings saved.");
+ await showBYVSettings(p,{title:"Steel Sliding Breech - Settings",status:loaded?"Loaded":"Empty",mode:cfg.mode,color:cfg.color,colors:COLORS,onSave:patch=>writeConfig(b,{...cfg,...patch})});
 }
 function interact(b,p,item){
  const inv=p.getComponent("minecraft:inventory")?.container;if(!inv)return;
