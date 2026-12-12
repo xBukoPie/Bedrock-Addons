@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check behavior-pack JavaScript syntax
+        working-directory: "BYV - Cannons Reforged Pack"
+        run: |
+          find "Behavior Pack/scripts" -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run core unit tests
         working-directory: "BYV - Cannons Reforged Pack"
         run: npm test

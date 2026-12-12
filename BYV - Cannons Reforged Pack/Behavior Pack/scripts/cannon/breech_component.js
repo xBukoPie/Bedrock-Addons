@@ -8,19 +8,31 @@ function setLoaded(block,value){
  try{world.setDynamicProperty(loadKey(block),value);}catch{}
 }
 function syncLoadedState(block){
- try{if(world.getDynamicProperty(loadKey(block))===true&&block.permutation.getState("bvc:loaded")!==true)block.setPermutation(block.permutation.withState("bvc:loaded",true));}catch{}
+ try{
+  const saved=world.getDynamicProperty(loadKey(block));
+  const current=block.permutation.getState("bvc:loaded")===true;
+  if(typeof saved==="boolean"&&saved!==current)block.setPermutation(block.permutation.withState("bvc:loaded",saved));
+ }catch{}
 }
 function getBlockTypeId(dimension,position){try{return dimension.getBlock(position)?.typeId??"minecraft:air";}catch{return "bvc:unavailable";}}
 function getInventory(player){return player.getComponent("minecraft:inventory")?.container;}
 function load(block,player,container,slot,item){
  if(item?.typeId!==ROUND_ITEM){player.sendMessage("§eHold a Cannon Round and interact to load this breech.");return;}
- const amount=item.amount-1;container.setItem(slot,amount>0?new ItemStack(ROUND_ITEM,amount):undefined);
- setLoaded(block,true);player.sendMessage("§aCannon loaded.");
+ const amount=item.amount-1;
+ try{
+  setLoaded(block,true);
+  container.setItem(slot,amount>0?new ItemStack(ROUND_ITEM,amount):undefined);
+  player.sendMessage("§aCannon loaded.");
+ }catch(error){
+  try{setLoaded(block,false);container.setItem(slot,item);}catch{}
+  player.sendMessage(`§cUnable to load cannon: ${error}.`);
+ }
 }
 function unload(block,player,container){
+ try{setLoaded(block,false);}catch(error){player.sendMessage(`§cUnable to unload cannon: ${error}.`);return;}
  const leftover=container.addItem(new ItemStack(ROUND_ITEM,1));
- if(leftover){player.sendMessage("§cYour inventory is full. Make room before unloading.");return;}
- setLoaded(block,false);player.sendMessage("§eCannon unloaded. The round was returned to your inventory.");
+ if(leftover){try{setLoaded(block,true);}catch{}player.sendMessage("§cYour inventory is full. Make room before unloading.");return;}
+ player.sendMessage("§eCannon unloaded. The round was returned to your inventory.");
 }
 export function registerBreechComponent(registry){
  registry.registerCustomComponent("bvc:cannon_breech",{onPlayerInteract(event){
