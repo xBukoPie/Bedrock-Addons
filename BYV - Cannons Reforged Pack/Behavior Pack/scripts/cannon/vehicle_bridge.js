@@ -1,12 +1,12 @@
-import {ItemStack,world,system,EquipmentSlot,InputButton,ButtonState} from "@minecraft/server";
-import {ActionFormData,ModalFormData} from "@minecraft/server-ui";
+import {ItemStack,world,system,EquipmentSlot} from "@minecraft/server";
+
 import {inspectCannon,getCannonPartIds} from "./assembly.js";
 import {getRangeForBarrelCount} from "./range.js";
 import {spawnProjectile} from "./projectiles.js";
 import {machineSettingsKey,openMachineSettings} from "./machine_settings.js";
 const SEAT="rc_bv:controller_seat_entity",CHASSIS="rc_bv:vehicle_chassis",MOVABLE="rc_bv:movable_block";
-const ROUND_ITEM="bvc:cannon_round",WRENCH="rc_bv:wrench",WIRELESS="rc_bv:wireless_control";
-const CONFIG_KEY="bvc:mobile_config",LINK_KEY="bvc:cannon_links";
+const ROUND_ITEM="bvc:cannon_round",WRENCH="rc_bv:wrench";
+
 const BYV_BYPASS=new Set(["rc_bv:glue","rc_bv:honey_glue"]);
 const PARTS=getCannonPartIds(),PART_IDS=new Set(Object.values(PARTS));
 const DIRS={north:{x:0,y:0,z:-1},south:{x:0,y:0,z:1},east:{x:1,y:0,z:0},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}};
@@ -118,12 +118,6 @@ async function openSettings(player,cannon){
  const worldKey=machineSettingsKey(cannon.seat.dimension.id,pos);
  await openMachineSettings(player,{worldKey,entity:cannon.breech.entity});
 }
-function pairWireless(player,cannon){
- const inv=player.getComponent("minecraft:inventory")?.container,slot=player.selectedSlotIndex,item=inv?.getItem(slot);if(item?.typeId!==WIRELESS)return;
- let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links))links=[];
- if(!links.includes(cannon.breech.entity.id))links.push(cannon.breech.entity.id);
- item.setDynamicProperty(LINK_KEY,JSON.stringify([...new Set(links)].slice(0,16)));inv.setItem(slot,item);player.sendMessage("§aCannon linked to BYV Wireless Control.");
-}
 function interact(player,cannon){
  if(!cannon?.breech?.entity||!valid(cannon.breech.entity)||!valid(cannon.seat))return;
  const inventory=player.getComponent("minecraft:inventory")?.container;if(!inventory){player.sendMessage("§cPlayer inventory is unavailable.");return;}
@@ -143,30 +137,17 @@ function interact(player,cannon){
 function queue(player,cannon,action="interact"){
  const id=cannon?.breech?.entity?.id;if(!id||locks.has(id)||system.currentTick-(cooldowns.get(id)??-1000)<5)return;
  locks.add(id);system.run(()=>{try{if(!valid(player)||!valid(cannon?.breech?.entity))return;
-  if(action==="settings")openSettings(player,cannon).catch(e=>player.sendMessage(`§cCannon settings: ${e}`));
-  else if(action==="pair")pairWireless(player,cannon);else interact(player,cannon);
+  if(action==="settings")openSettings(player,cannon).catch(e=>player.sendMessage(`§cMachine settings: ${e}`));
+  else interact(player,cannon);
  }catch(e){try{player.sendMessage(`§c[BYV Cannons Reforged] ${e}`);}catch{}}
  finally{locks.delete(id);cooldowns.set(id,system.currentTick);}});
 }
-function pollSeatControls(){
- for(const player of world.getAllPlayers())try{
-  const mount=player.getComponent("minecraft:riding")?.entityRidingOn;if(!valid(mount)||mount.typeId!==SEAT)continue;
-  const mv=player.inputInfo.getMovementVector(),next={forward:mv.y>.3,back:mv.y<-.3,left:mv.x>.3,right:mv.x<-.3,jump:player.inputInfo.getButtonState(InputButton.Jump)===ButtonState.Pressed};
-  const previous=seatInput.get(player.id)??{};
-  for(const cannon of scanSeat(mount)){}
-  seatInput.set(player.id,next);
- }catch{}
-}
-function fireWireless(player,item){
- let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links)||!links.length)return;
- for(const seat of seatsNear(player))for(const cannon of scanSeat(seat))
-}
 export function registerVehicleBridge(){
  world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
-  try{const {player,block,itemStack}=event,id=itemStack?.typeId;if(!player||!block||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
+  try{const {player,block,itemStack}=event,id=itemStack?.typeId;if(!player||!block||![ROUND_ITEM,WRENCH].includes(id))return;
    if(BYV_BYPASS.has(id)||PART_IDS.has(block.typeId)||block.typeId==="rc_bv:controller_seat")return;
    const cannon=findCannon(player,block);if(!cannon)return;event.cancel=true;
-   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS)queue(player,cannon,"pair");else queue(player,cannon);
+   if(id===WRENCH)queue(player,cannon,"settings");else queue(player,cannon);
   }catch{}
  });
  world.afterEvents.playerInteractWithEntity?.subscribe(event=>{
@@ -178,10 +159,9 @@ export function registerVehicleBridge(){
  world.afterEvents.itemUse.subscribe(event=>{
   try{const player=event.source,id=event.itemStack?.typeId;if(!player||player.typeId!=="minecraft:player")return;
    if(id===WRENCH){const hit=player.getBlockFromViewDirection({maxDistance:8}),cannon=findCannon(player,hit?.block);if(cannon)queue(player,cannon,"settings");return;}
-   if(id===WIRELESS){fireWireless(player,event.itemStack);return;}
    if(id!==ROUND_ITEM)return;const cannon=findCannon(player);if(cannon)queue(player,cannon);
   }catch{}
  });
  world.afterEvents.entitySpawn?.subscribe(event=>{const seat=event.entity;if(seat?.typeId!==SEAT)return;for(const delay of [1,2,3,5,10])system.runTimeout(()=>{try{if(valid(seat))scanSeat(seat);}catch{}},delay);});
- system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}pollSeatControls();},5);
+ system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}},5);
 }

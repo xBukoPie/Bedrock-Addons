@@ -1,7 +1,6 @@
 import {world} from "@minecraft/server";
-import {ActionFormData,ModalFormData} from "@minecraft/server-ui";
+import {ModalFormData} from "@minecraft/server-ui";
 const ENTITY_KEY="bvc:machine_settings";
-const DEFAULTS=Object.freeze({redstoneIndicator:true,interactionFeedback:true});
 export function machineSettingsKey(dimensionId,position){
  return `bvc:settings:${dimensionId}:${Math.floor(position.x)},${Math.floor(position.y)},${Math.floor(position.z)}`;
 }
@@ -17,7 +16,7 @@ export async function openMachineSettings(player,{worldKey,entity}){
  let signal=0;try{signal=Number(world.getDynamicProperty(`${worldKey}:signal`))||0;}catch{}
  const form=new ModalFormData().title("Machine Settings")
   .toggle("Redstone signal indicator",{defaultValue:settings.redstoneIndicator})
-  .toggle("Interaction camera feedback",{defaultValue:settings.interactionFeedback);
+  .toggle("Interaction camera feedback",{defaultValue:settings.interactionFeedback});
  const result=await form.show(player);
  if(result.canceled||!Array.isArray(result.formValues))return;
  const next={redstoneIndicator:result.formValues[0]===true,interactionFeedback:result.formValues[1]===true};
