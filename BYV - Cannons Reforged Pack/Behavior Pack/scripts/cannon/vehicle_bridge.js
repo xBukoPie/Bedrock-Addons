@@ -1,16 +1,18 @@
-import {ItemStack,world,system,EquipmentSlot} from "@minecraft/server";
+import {ItemStack,world,system,EquipmentSlot,InputButton,ButtonState} from "@minecraft/server";
+import {ActionFormData,ModalFormData} from "@minecraft/server-ui";
 import {inspectCannon,getCannonPartIds} from "./assembly.js";
 import {getRangeForBarrelCount} from "./range.js";
 import {spawnProjectile} from "./projectiles.js";
 const SEAT="rc_bv:controller_seat_entity",CHASSIS="rc_bv:vehicle_chassis",MOVABLE="rc_bv:movable_block";
-const ROUND_ITEM="bvc:cannon_round",FLINT="minecraft:flint_and_steel";
-const BYV_BYPASS=new Set(["rc_bv:wrench","rc_bv:glue","rc_bv:honey_glue"]);
+const ROUND_ITEM="bvc:cannon_round",WRENCH="rc_bv:wrench",WIRELESS="rc_bv:wireless_control";
+const CONFIG_KEY="bvc:mobile_config",LINK_KEY="bvc:cannon_links";
+const BYV_BYPASS=new Set(["rc_bv:glue","rc_bv:honey_glue"]);
 const PARTS=getCannonPartIds(),PART_IDS=new Set(Object.values(PARTS));
 const DIRS={north:{x:0,y:0,z:-1},south:{x:0,y:0,z:1},east:{x:1,y:0,z:0},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}};
 const ORIENT={north:[0,-90],south:[180,-90],east:[90,-90],west:[-90,-90],up:[0,0],down:[0,180]};
-const lastUse=new Map();
+const locks=new Set(),cooldowns=new Map(),seatInput=new Map();
 function valid(e){try{const s=e?.isValid;return typeof s==="function"?s.call(e):s===true;}catch{return false;}}
-function prop(e,k){try{return Number(e.getProperty(`rc_bv:${k}`))||0;}catch{return 0;}}
+function prop(e,k){try{return Number(e.getProperty("rc_bv:"+k))||0;}catch{return 0;}}
 function key(p){return `${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.z)}`;}
 function add(a,b){return {x:a.x+b.x,y:a.y+b.y,z:a.z+b.z};}
 function sub(a,b){return {x:a.x-b.x,y:a.y-b.y,z:a.z-b.z};}
@@ -25,42 +27,55 @@ function partType(e){
 function riders(e){try{return e.getComponent("minecraft:rideable")?.getRiders()??[];}catch{return [];}}
 function collectParts(seat){
  const queue=riders(seat).slice(),seen=new Set(),parts=[];
- for(let i=0;i<queue.length&&i<4096;i++){
-  const e=queue[i];if(!valid(e)||seen.has(e.id))continue;seen.add(e.id);
-  if(e.typeId===CHASSIS){queue.push(...riders(e));continue;}
-  if(e.typeId!==MOVABLE)continue;
-  queue.push(...riders(e).filter(x=>x.typeId===MOVABLE));
-  const typeId=partType(e);if(typeId)parts.push({entity:e,typeId,offset:{x:prop(e,"offset_x"),y:prop(e,"offset_y"),z:prop(e,"offset_z")}});
- }
- return parts;
+ for(let i=0;i<queue.length&&i<4096;i++){const e=queue[i];if(!valid(e)||seen.has(e.id))continue;seen.add(e.id);
+  if(e.typeId===CHASSIS){queue.push(...riders(e));continue;}if(e.typeId!==MOVABLE)continue;
+  queue.push(...riders(e).filter(x=>x.typeId===MOVABLE));const typeId=partType(e);if(typeId)parts.push({entity:e,typeId,offset:{x:prop(e,"offset_x"),y:prop(e,"offset_y"),z:prop(e,"offset_z")}});
+ }return parts;
 }
-function rotate(v,yaw,pitch,roll){
+function rotatePose(v,yaw,pitch,roll){
  const y=yaw*Math.PI/180,p=pitch*Math.PI/180,r=-roll*Math.PI/180;
  const x1=v.x,y1=v.y*Math.cos(p)-v.z*Math.sin(p),z1=v.y*Math.sin(p)+v.z*Math.cos(p);
  const x2=x1*Math.cos(r)-y1*Math.sin(r),y2=x1*Math.sin(r)+y1*Math.cos(r);
  return {x:x2*Math.cos(y)-z1*Math.sin(y),y:y2,z:x2*Math.sin(y)+z1*Math.cos(y)};
 }
-function angles(seat){return {yaw:prop(seat,"rot_y"),pitch:prop(seat,"pitch"),roll:prop(seat,"roll")};}
-function worldPoint(seat,local){const a=angles(seat);return add(seat.location,rotate(local,a.yaw,a.pitch,a.roll));}
-function worldDirection(seat,local){const a=angles(seat);return normalize(rotate(local,a.yaw,a.pitch,a.roll));}
-function restorationPosition(seat,offset){
- const yaw=prop(seat,"rot_y")*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw),p=seat.location;
- return {x:Math.floor(p.x+offset.x*c-offset.z*s),y:Math.round(p.y-.5)+Math.round(offset.y),z:Math.floor(p.z+offset.x*s+offset.z*c)};
+function jointTransform(code,packed,p,vector=false){
+ const axis=Math.floor(code/1000),a=(code%1000-500)*Math.PI/180,k=packed-1;
+ const center=vector?{x:0,y:0,z:0}:{x:k%129-64,y:Math.floor(k/129)%129-64,z:Math.floor(k/16641)-64};
+ const q=sub(p,center),c=Math.cos(a),t=Math.sin(a);
+ const r=axis===1?{x:q.x,y:q.y*c-q.z*t,z:q.y*t+q.z*c}:axis===2?{x:q.x*c+q.z*t,y:q.y,z:q.z*c-q.x*t}:{x:q.x*c-q.y*t,y:q.x*t+q.y*c,z:q.z};
+ return add(center,r);
 }
+function servoPoint(e,p,vector=false){
+ const j=prop(e,"joint");if(!j)return p;const j2=prop(e,"piv_z"),p2=prop(e,"piv_y");
+ if(p2>0&&j2>=1000&&j2<4000&&!prop(e,"jpiv"))p=jointTransform(j2,p2,p,vector);
+ return jointTransform(j,prop(e,"piv_x"),p,vector);
+}
+function poseProp(e,k){
+ const v=prop(e,k);if(k!=="rot_y"||v<=500)return v;
+ try{const c=e.getComponent("minecraft:riding")?.entityRidingOn;if(c?.typeId===CHASSIS){const r=c.getRotation(),x=((r.x+540)%360+360)%360-180;return ((r.y+x/128+v-100)%360+360)%360-180;}}catch{}
+ return v;
+}
+function partPose(seat,part,local=part.offset){
+ const e=part.entity;if(prop(e,"spin_axis")||prop(e,"jpiv")||Math.abs(prop(e,"spin"))>.01)return;
+ const j=prop(e,"joint");if(j&&(![1,2,3].includes(Math.floor(j/1000))||prop(e,"piv_x")<1))return;
+ if(!j&&["piv_x","piv_y","piv_z"].some(k=>Math.abs(prop(e,k))>.01))return;
+ const rotation=v=>rotatePose(servoPoint(e,v),poseProp(e,"rot_y"),prop(e,"pitch"),prop(e,"roll"));
+ const vector=v=>rotatePose(servoPoint(e,v,true),poseProp(e,"rot_y"),prop(e,"pitch"),prop(e,"roll"));
+ const center=add(seat.location,rotation(local)),basis=[vector({x:1,y:0,z:0}),vector({x:0,y:1,z:0}),vector({x:0,y:0,z:1})];
+ if(![center,...basis].every(q=>[q.x,q.y,q.z].every(Number.isFinite)))return;
+ return {center,basis};
+}
+function worldDirection(seat,part,local){
+ const p=partPose(seat,part);if(!p)return;
+ return normalize({x:p.basis[0].x*local.x+p.basis[1].x*local.y+p.basis[2].x*local.z,y:p.basis[0].y*local.x+p.basis[1].y*local.y+p.basis[2].y*local.z,z:p.basis[0].z*local.x+p.basis[1].z*local.y+p.basis[2].z*local.z});
+}
+function restorationPosition(seat,offset){const yaw=prop(seat,"rot_y")*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw),p=seat.location;return {x:Math.floor(p.x+offset.x*c-offset.z*s),y:Math.round(p.y-.5)+Math.round(offset.y),z:Math.floor(p.z+offset.x*s+offset.z*c)};}
 function loadKey(dim,pos){return `bvc:load:${dim}:${pos.x},${pos.y},${pos.z}`;}
 function syncLoad(seat,breech){
- const e=breech.entity,pos=restorationPosition(seat,breech.offset),next=loadKey(seat.dimension.id,pos);
- let loaded,old;
+ const e=breech.entity,pos=restorationPosition(seat,breech.offset),next=loadKey(seat.dimension.id,pos);let loaded,old;
  try{loaded=e.getDynamicProperty("bvc:mobile_loaded");old=e.getDynamicProperty("bvc:mobile_load_key");}catch{}
- if(typeof loaded!=="boolean"){
-  try{const stored=world.getDynamicProperty(next);loaded=stored===true||stored==="true";
-   if(stored!==undefined){e.setDynamicProperty("bvc:mobile_loaded",loaded);e.setDynamicProperty("bvc:mobile_load_key",next);world.setDynamicProperty(next,undefined);}
-  }catch{loaded=false;}
- }else if(old!==next){
-  try{if(typeof old==="string")world.setDynamicProperty(old,undefined);world.setDynamicProperty(next,loaded);e.setDynamicProperty("bvc:mobile_load_key",next);}catch{}
- }else if(old!==undefined){
-  try{if(world.getDynamicProperty(next)!==loaded)world.setDynamicProperty(next,loaded);}catch{}
- }
+ if(typeof loaded!=="boolean"){try{const stored=world.getDynamicProperty(next);loaded=stored===true||stored==="true";if(stored!==undefined){e.setDynamicProperty("bvc:mobile_loaded",loaded);e.setDynamicProperty("bvc:mobile_load_key",next);world.setDynamicProperty(next,undefined);}}catch{loaded=false;}}
+ else if(old!==next){try{if(typeof old==="string")world.setDynamicProperty(old,undefined);world.setDynamicProperty(next,loaded);e.setDynamicProperty("bvc:mobile_load_key",next);}catch{}}
  return loaded===true;
 }
 function saveLoad(seat,breech,loaded){
@@ -68,103 +83,118 @@ function saveLoad(seat,breech,loaded){
  if(typeof old==="string"&&old!==next)world.setDynamicProperty(old,undefined);
  e.setDynamicProperty("bvc:mobile_loaded",loaded);e.setDynamicProperty("bvc:mobile_load_key",next);world.setDynamicProperty(next,loaded);
 }
-function align(parts,facing){
- const a=ORIENT[facing];if(!a)return;
- for(const part of parts)try{
-  if(Math.abs(prop(part.entity,"block_yaw")-a[0])>.01)part.entity.setProperty("rc_bv:block_yaw",a[0]);
-  if(Math.abs(prop(part.entity,"block_tilt")-a[1])>.01)part.entity.setProperty("rc_bv:block_tilt",a[1]);
- }catch{}
-}
+function align(parts,facing){const a=ORIENT[facing];if(!a)return;for(const p of parts)try{if(Math.abs(prop(p.entity,"block_yaw")-a[0])>.01)p.entity.setProperty("rc_bv:block_yaw",a[0]);if(Math.abs(prop(p.entity,"block_tilt")-a[1])>.01)p.entity.setProperty("rc_bv:block_tilt",a[1]);}catch{}}
 function scanSeat(seat){
  if(!valid(seat)||seat.typeId!==SEAT)return [];
  const parts=collectParts(seat),cells=new Map(),duplicates=new Set();
  for(const p of parts){const k=key(p.offset);if(cells.has(k)){cells.delete(k);duplicates.add(k);}else if(!duplicates.has(k))cells.set(k,p);}
  const result=[];
  for(const breech of parts.filter(p=>p.typeId===PARTS.breech)){
-  const scans=[];
-  for(const facing of Object.keys(DIRS)){
-   const scan=inspectCannon({breechPosition:breech.offset,facing,readTypeId:p=>cells.get(key(p))?.typeId??"minecraft:air"});
-   if(scan.valid)scans.push({...scan,facing});
-  }
-  if(scans.length!==1)continue;
-  const scan=scans[0],dir=DIRS[scan.facing],end=scan.muzzlePosition??scan.lastPartPosition;
-  const total=scan.chambers+scan.barrels+(scan.muzzlePosition?1:0),chain=[];
-  for(let i=0;i<=total;i++){const p={x:breech.offset.x+dir.x*i,y:breech.offset.y+dir.y*i,z:breech.offset.z+dir.z*i};const part=cells.get(key(p));if(part)chain.push(part);}
-  if(chain.length<2)continue;
-  align(chain,scan.facing);syncLoad(seat,breech);
-  result.push({seat,breech,scan,chain,end});
- }
- return result;
+  const scans=[];for(const facing of Object.keys(DIRS)){const scan=inspectCannon({breechPosition:breech.offset,facing,readTypeId:p=>cells.get(key(p))?.typeId??"minecraft:air"});if(scan.valid)scans.push({...scan,facing});}
+  if(scans.length!==1)continue;const scan=scans[0],dir=DIRS[scan.facing],total=scan.chambers+scan.barrels+(scan.muzzlePosition?1:0),chain=[];
+  for(let i=0;i<=total;i++){const p={x:breech.offset.x+dir.x*i,y:breech.offset.y+dir.y*i,z:breech.offset.z+dir.z*i},part=cells.get(key(p));if(part)chain.push(part);}
+  if(chain.length<2)continue;const endPart=chain[chain.length-1],muzzle=partPose(seat,endPart)?.center,direction=worldDirection(seat,breech,dir);
+  if(!muzzle||!direction)continue;align(chain,scan.facing);syncLoad(seat,breech);result.push({seat,breech,scan,chain,muzzle,direction});
+ }return result;
 }
 function seatsNear(player){
- const found=new Map();
- try{const mount=player.getComponent("minecraft:riding")?.entityRidingOn;if(valid(mount)&&mount.typeId===SEAT)found.set(mount.id,mount);}catch{}
- try{for(const seat of player.dimension.getEntities({type:SEAT,location:player.location,maxDistance:48}))if(valid(seat))found.set(seat.id,seat);}catch{}
- return [...found.values()];
+ const found=new Map();try{const mount=player.getComponent("minecraft:riding")?.entityRidingOn;if(valid(mount)&&mount.typeId===SEAT)found.set(mount.id,mount);}catch{}
+ try{for(const seat of player.dimension.getEntities({type:SEAT,location:player.location,maxDistance:48}))if(valid(seat))found.set(seat.id,seat);}catch{}return [...found.values()];
 }
 function findCannon(player,targetBlock,targetEntity){
  let eye,view;try{eye=player.getHeadLocation();view=player.getViewDirection();}catch{return;}
- const max=targetBlock?length(sub({x:targetBlock.x+.5,y:targetBlock.y+.5,z:targetBlock.z+.5},eye))+.6:8;
- let best;
+ const max=targetBlock?length(sub({x:targetBlock.x+.5,y:targetBlock.y+.5,z:targetBlock.z+.5},eye))+.6:8;let best;
  for(const seat of seatsNear(player))for(const cannon of scanSeat(seat))for(const part of cannon.chain){
-  if(targetEntity&&part.entity.id===targetEntity.id)return cannon;
-  const rel=sub(worldPoint(seat,part.offset),eye),along=dot(rel,view);
-  if(along<0||along>max||along>8)continue;
+  if(targetEntity&&part.entity.id===targetEntity.id)return cannon;const pose=partPose(seat,part);if(!pose)continue;
+  const rel=sub(pose.center,eye),along=dot(rel,view);if(along<0||along>max||along>8)continue;
   const off=length(sub(rel,{x:view.x*along,y:view.y*along,z:view.z*along}));if(off>1.25)continue;
   const score=off*4+along*.02;if(!best||score<best.score)best={...cannon,score};
- }
- return best;
+ }return best;
 }
-function setState(seat,cannon,value){saveLoad(seat,cannon.breech,value);}
+function readConfig(cannon){
+ try{const v=JSON.parse(cannon.breech.entity.getDynamicProperty(CONFIG_KEY)??"{}");if(v&&["manual","seat","wireless"].includes(v.mode))return {mode:v.mode,actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
+ return {mode:"manual",actions:{jump:"fire"}};
+}
+function writeConfig(cannon,cfg){
+ const clean={mode:["manual","seat","wireless"].includes(cfg.mode)?cfg.mode:"manual",actions:{}};
+ for(const k of ["forward","back","left","right","jump"])if(cfg.actions?.[k]==="fire")clean.actions[k]="fire";
+ cannon.breech.entity.setDynamicProperty(CONFIG_KEY,JSON.stringify(clean));return clean;
+}
+async function openSettings(player,cannon){
+ if(!valid(player)||!valid(cannon?.breech?.entity))return;const cfg=readConfig(cannon);
+ const f=new ActionFormData().title("Cannon Settings").body("Choose the firing control source. Loading and unloading remain manual.");
+ f.button("Manual interaction").button("Controller seat").button("BYV wireless control").button("Cancel");
+ const r=await f.show(player);if(r.canceled||r.selection===3)return;cfg.mode=["manual","seat","wireless"][r.selection];
+ if(cfg.mode==="seat"){
+  const m=new ModalFormData().title("Seat controls");
+  for(const [k,label] of [["forward","Forward"],["back","Back"],["left","Left"],["right","Right"],["jump","Jump"]])m.toggle(label,{defaultValue:cfg.actions[k]==="fire"});
+  const a=await m.show(player);if(a.canceled)return;cfg.actions={};["forward","back","left","right","jump"].forEach((k,i)=>{if(a.formValues?.[i]===true)cfg.actions[k]="fire";});
+ }
+ writeConfig(cannon,cfg);player.sendMessage("§aCannon settings saved.");
+}
+function pairWireless(player,cannon){
+ const inv=player.getComponent("minecraft:inventory")?.container,slot=player.selectedSlotIndex,item=inv?.getItem(slot);if(item?.typeId!==WIRELESS)return;
+ let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links))links=[];
+ if(!links.includes(cannon.breech.entity.id))links.push(cannon.breech.entity.id);
+ item.setDynamicProperty(LINK_KEY,JSON.stringify([...new Set(links)].slice(0,16)));inv.setItem(slot,item);player.sendMessage("§aCannon linked to BYV Wireless Control.");
+}
 function interact(player,cannon){
+ if(!cannon?.breech?.entity||!valid(cannon.breech.entity)||!valid(cannon.seat))return;
  const inventory=player.getComponent("minecraft:inventory")?.container;if(!inventory){player.sendMessage("§cPlayer inventory is unavailable.");return;}
  const slot=player.selectedSlotIndex,item=inventory.getItem(slot),loaded=syncLoad(cannon.seat,cannon.breech);
  if(loaded){
-  if(player.isSneaking){
-   if(inventory.addItem(new ItemStack(ROUND_ITEM,1))){player.sendMessage("§cYour inventory is full. Make room before unloading.");return;}
-   setState(cannon.seat,cannon.breech,false);player.sendMessage("§eCannon unloaded from the physics assembly.");return;
-  }
-  const d=worldDirection(cannon.seat,DIRS[cannon.scan.facing]);if(!d){player.sendMessage("§cThe cannon's moving orientation could not be resolved.");return;}
-  const m=worldPoint(cannon.seat,cannon.end),origin={x:m.x+d.x*.8,y:m.y+d.y*.8,z:m.z+d.z*.8},range=getRangeForBarrelCount(cannon.scan.barrels);
-  const shot=spawnProjectile({dimension:cannon.seat.dimension,origin,direction:d,range,ownerId:player.id});
-  if(!shot.ok){player.sendMessage(`§cUnable to fire mobile cannon: ${shot.reason}.`);return;}
-  setState(cannon.seat,cannon.breech,false);player.sendMessage(`§aCannon fired. Maximum travel budget: ${range} blocks.`);return;
+  if(player.isSneaking){const leftover=inventory.addItem(new ItemStack(ROUND_ITEM,1));if(leftover){player.sendMessage("§cYour inventory is full. Make room before unloading.");return;}saveLoad(cannon.seat,cannon.breech,false);player.sendMessage("§eMobile cannon unloaded.");return;}
+  const d=cannon.direction,m=cannon.muzzle;if(!d||!m){player.sendMessage("§cThe current muzzle pose could not be resolved.");return;}
+  const origin={x:m.x+d.x*.8,y:m.y+d.y*.8,z:m.z+d.z*.8},range=getRangeForBarrelCount(cannon.scan.barrels);
+  const shot=spawnProjectile({dimension:cannon.seat.dimension,origin,direction:d,range,ownerId:player.id});if(!shot.ok){player.sendMessage(`§cUnable to fire mobile cannon: ${shot.reason}.`);return;}
+  saveLoad(cannon.seat,cannon.breech,false);player.sendMessage(`§aCannon fired. Maximum travel budget: ${range} blocks.`);return;
  }
- if(player.isSneaking){player.sendMessage("§eHold a Cannon Round and interact normally to load this breech.");return;}
- if(item?.typeId!==ROUND_ITEM){player.sendMessage("§eHold a Cannon Round and interact with the mobile breech to load it.");return;}
- try{
-  const amount=item.amount-1;setState(cannon.seat,cannon.breech,true);
-  inventory.setItem(slot,amount>0?new ItemStack(ROUND_ITEM,amount):undefined);player.sendMessage("§aMobile cannon loaded.");
- }catch(error){player.sendMessage(`§cUnable to load mobile cannon: ${error}.`);}
+ if(player.isSneaking)return;
+ if(item?.typeId!==ROUND_ITEM)return;
+ const amount=item.amount-1;saveLoad(cannon.seat,cannon.breech,true);inventory.setItem(slot,amount>0?new ItemStack(ROUND_ITEM,amount):undefined);player.sendMessage("§aMobile cannon loaded.");
 }
-function queue(player,cannon){
- const now=system.currentTick;if(now-(lastUse.get(player.id)??-1000)<2)return;lastUse.set(player.id,now);
- system.run(()=>{try{if(valid(player))interact(player,cannon);}catch(error){try{player.sendMessage(`§c[BYV Cannons Reforged] ${error}`);}catch{}}});
+function queue(player,cannon,action="interact"){
+ const id=cannon?.breech?.entity?.id;if(!id||locks.has(id)||system.currentTick-(cooldowns.get(id)??-1000)<5)return;
+ locks.add(id);system.run(()=>{try{if(!valid(player)||!valid(cannon?.breech?.entity))return;
+  if(action==="settings")openSettings(player,cannon).catch(e=>player.sendMessage(`§cCannon settings: ${e}`));
+  else if(action==="pair")pairWireless(player,cannon);else interact(player,cannon);
+ }catch(e){try{player.sendMessage(`§c[BYV Cannons Reforged] ${e}`);}catch{}}
+ finally{locks.delete(id);cooldowns.set(id,system.currentTick);}});
+}
+function pollSeatControls(){
+ for(const player of world.getAllPlayers())try{
+  const mount=player.getComponent("minecraft:riding")?.entityRidingOn;if(!valid(mount)||mount.typeId!==SEAT)continue;
+  const mv=player.inputInfo.getMovementVector(),next={forward:mv.y>.3,back:mv.y<-.3,left:mv.x<-.3,right:mv.x>.3,jump:player.inputInfo.getButtonState(InputButton.Jump)===ButtonState.Pressed};
+  const previous=seatInput.get(player.id)??{};
+  for(const cannon of scanSeat(mount)){const cfg=readConfig(cannon);if(cfg.mode==="seat"&&Object.keys(next).some(k=>next[k]&&!previous[k]&&cfg.actions[k]==="fire"))queue(player,cannon);}
+  seatInput.set(player.id,next);
+ }catch{}
+}
+function fireWireless(player,item){
+ let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links)||!links.length)return;
+ for(const seat of seatsNear(player))for(const cannon of scanSeat(seat))if(links.includes(cannon.breech.entity.id)&&readConfig(cannon).mode==="wireless")queue(player,cannon);
 }
 export function registerVehicleBridge(){
  world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
-  try{const {player,block}=event;if(!player||!block||PART_IDS.has(block.typeId)||block.typeId==="rc_bv:controller_seat"||BYV_BYPASS.has(event.itemStack?.typeId))return;
-   const cannon=findCannon(player,block);if(!cannon)return;event.cancel=true;queue(player,cannon);
+  try{const {player,block,itemStack}=event,id=itemStack?.typeId;if(!player||!block||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
+   if(BYV_BYPASS.has(id)||PART_IDS.has(block.typeId)||block.typeId==="rc_bv:controller_seat")return;
+   const cannon=findCannon(player,block);if(!cannon)return;event.cancel=true;
+   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS)queue(player,cannon,"pair");else queue(player,cannon);
   }catch{}
  });
  world.afterEvents.playerInteractWithEntity?.subscribe(event=>{
-  try{const {player,target}=event;if(!player||target?.typeId!==MOVABLE||BYV_BYPASS.has(event.itemStack?.typeId))return;
-   const cannon=findCannon(player,undefined,target);if(cannon)queue(player,cannon);
+  try{const {player,target,itemStack}=event,id=itemStack?.typeId;if(!player||target?.typeId!==MOVABLE||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
+   const cannon=findCannon(player,undefined,target);if(!cannon)return;
+   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS)queue(player,cannon,"pair");else queue(player,cannon);
   }catch{}
  });
  world.afterEvents.itemUse.subscribe(event=>{
-  try{const player=event.source,id=event.itemStack?.typeId;
-   if(!player||player.typeId!=="minecraft:player"||![ROUND_ITEM,FLINT].includes(id))return;
-   const cannon=findCannon(player);if(cannon)queue(player,cannon);
+  try{const player=event.source,id=event.itemStack?.typeId;if(!player||player.typeId!=="minecraft:player")return;
+   if(id===WRENCH){const hit=player.getBlockFromViewDirection({maxDistance:8}),cannon=findCannon(player,hit?.block);if(cannon)queue(player,cannon,"settings");return;}
+   if(id===WIRELESS){fireWireless(player,event.itemStack);return;}
+   if(id!==ROUND_ITEM)return;const cannon=findCannon(player);if(cannon)queue(player,cannon);
   }catch{}
  });
- world.afterEvents.entitySpawn?.subscribe(event=>{
-  const seat=event.entity;if(seat?.typeId!==SEAT)return;
-  for(const delay of [1,2,3,5,10])system.runTimeout(()=>{try{if(valid(seat))scanSeat(seat);}catch{}},delay);
- });
- system.runInterval(()=>{
-  const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){
-   if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}
-  }
- },5);
+ world.afterEvents.entitySpawn?.subscribe(event=>{const seat=event.entity;if(seat?.typeId!==SEAT)return;for(const delay of [1,2,3,5,10])system.runTimeout(()=>{try{if(valid(seat))scanSeat(seat);}catch{}},delay);});
+ system.runInterval(()=>{const seen=new Set();for(const player of world.getAllPlayers())for(const seat of seatsNear(player)){if(seen.has(seat.id))continue;seen.add(seat.id);try{scanSeat(seat);}catch{}}pollSeatControls();},5);
 }
