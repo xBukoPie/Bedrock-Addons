@@ -148,7 +148,7 @@ function interact(player,cannon){
   const origin={x:m.x+d.x*.8,y:m.y+d.y*.8,z:m.z+d.z*.8},range=getRangeForBarrelCount(cannon.scan.barrels);
   try{saveLoad(cannon.seat,cannon.breech,false);}catch{player.sendMessage("§cUnable to update the breech state; firing was cancelled.");return;}
   const shot=spawnProjectile({dimension:cannon.seat.dimension,origin,direction:d,range,ownerId:player.id});if(!shot.ok){try{saveLoad(cannon.seat,cannon.breech,true);}catch{}player.sendMessage(`§cUnable to fire mobile cannon: ${shot.reason}.`);return;}
-  player.sendMessage(`§aCannon fired. Maximum travel budget: ${range} blocks.`);return;
+  try{for(const nearby of cannon.seat.dimension.getPlayers({location:origin,maxDistance:20}))nearby.runCommand("camerashake add @s 0.7 0.25 positional");}catch{}return;
  }
  if(player.isSneaking)return;
  if(item?.typeId!==ROUND_ITEM)return;
