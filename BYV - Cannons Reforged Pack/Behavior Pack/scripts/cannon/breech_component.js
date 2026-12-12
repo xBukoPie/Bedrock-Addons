@@ -7,7 +7,7 @@ const tracked=new Map(),redstoneState=new Map(),locks=new Set();
 function positionKey(block){const p=block.location;return `bvc:breech:${block.dimension.id}:${p.x},${p.y},${p.z}`;}
 function configKey(block){return positionKey(block)+":config";}
 function loadKey(block){return positionKey(block)+":loaded";}
-function readConfig(block){try{const v=world.getDynamicProperty(configKey(block));if(typeof v==="string"){const c=JSON.parse(v);if(c&&["manual","redstone"].includes(c.trigger))return c;if(c&&["seat","wireless"].includes(c.mode))return {...c,trigger:"manual"};}}catch{}return {trigger:"manual"};}
+function readConfig(block){try{const v=world.getDynamicProperty(configKey(block));if(typeof v==="string"){const c=JSON.parse(v);if(c&&["manual","redstone"].includes(c.trigger))return {...c,actions:c.actions??{}};if(c&&["seat","wireless"].includes(c.mode))return {...c,trigger:"manual",actions:c.actions??{}};}}catch{}return {trigger:"manual",actions:{jump:"fire"}};}
 function writeConfig(block,cfg){let current={};try{current=JSON.parse(world.getDynamicProperty(configKey(block))??"{}");}catch{}world.setDynamicProperty(configKey(block),JSON.stringify({...current,trigger:cfg.trigger==="redstone"?"redstone":"manual"}));}
 function setLoaded(block,value){block.setPermutation(block.permutation.withState("bvc:loaded",value));world.setDynamicProperty(loadKey(block),value);}
 function syncLoadedState(block){try{const saved=world.getDynamicProperty(loadKey(block));const current=block.permutation.getState("bvc:loaded")===true;if(typeof saved==="boolean"&&saved!==current)block.setPermutation(block.permutation.withState("bvc:loaded",saved));}catch{}}
@@ -27,13 +27,40 @@ function unload(block,player,container){
 function validAssembly(block){const facing=block.permutation.getState("minecraft:facing_direction");return inspectCannon({breechPosition:block.location,facing,readTypeId:p=>getBlockTypeId(block.dimension,p)});}
 async function openConfiguration(block,player){
  const cfg=readConfig(block),loaded=block.permutation.getState("bvc:loaded")===true;
- const form=new ActionFormData().title("Steel Sliding Breech").body(`Status: ${loaded?"Loaded":"Unloaded"}\nTrigger: ${cfg.trigger==="redstone"?"Redstone":"Manual"}\n\nLoading and unloading are handled by the Cannon Round item and crouch-interaction.`);
- if(loaded)form.button("Fire cannon");
- form.button(cfg.trigger==="redstone"?"Switch to manual trigger":"Switch to redstone trigger").button("Close");
- const result=await form.show(player);if(result.canceled)return;
- if(loaded&&result.selection===0){const assembly=validAssembly(block);if(!assembly.valid){player.sendMessage(`§cCannon assembly incomplete or invalid: ${assembly.reason}.`);return;}const shot=fireCannon({block,player,assembly});if(!shot.ok)player.sendMessage(`§cUnable to fire cannon: ${shot.reason}.`);return;}
- const toggleIndex=loaded?1:0;if(result.selection!==toggleIndex)return;
- const next={trigger:cfg.trigger==="redstone"?"manual":"redstone"};writeConfig(block,next);player.sendMessage(`§aBreech trigger set to ${next.trigger}.`);
+ const keys=[["forward","Forward"],["back","Backward"],["left","Left"],["right","Right"],["jump","Jump"]];
+ const showMain=async()=>{
+  const current=readConfig(block),assembly=validAssembly(block);
+  const form=new ActionFormData().title("Steel Sliding Breech - Settings")
+   .body(`Status: ${loaded?"Loaded":"Unloaded"}\nAssembly: ${assembly.valid?`${assembly.chambers} chamber(s), ${assembly.barrels} barrel(s)`:assembly.reason}\nTrigger: ${current.trigger==="redstone"?"Redstone":"Manual"}\n\nConfigure the same directional control mapping used by the BYV controller.`);
+  if(loaded)form.button("Fire cannon");
+  form.button("Configure controls").button("Change trigger source").button("Close");
+  const result=await form.show(player);if(result.canceled)return;
+  let offset=loaded?1:0;
+  if(loaded&&result.selection===0){if(!assembly.valid){player.sendMessage(`§cCannon assembly incomplete or invalid: ${assembly.reason}.`);return;}const shot=fireCannon({block,player,assembly});if(!shot.ok)player.sendMessage(`§cUnable to fire cannon: ${shot.reason}.`);return;}
+  if(result.selection===offset){await showKeys();return;}
+  if(result.selection===offset+1){await showSource();return;}
+ };
+ const showKeys=async()=>{
+  const current=readConfig(block),form=new ActionFormData().title("Steel Sliding Breech - Controls")
+   .body("Select a direction to configure its action.");
+  for(const [key,label] of keys)form.button(`${label}: ${current.actions?.[key]==="fire"?"Fire":"No action"}`);
+  form.button("Back");
+  const result=await form.show(player);if(result.canceled||result.selection===keys.length){await showMain();return;}
+  const [key,label]=keys[result.selection],actionForm=new ActionFormData().title(`Control - ${label}`)
+   .body("Choose what this control does.")
+   .button("Fire").button("No action").button("Back");
+  const action=await actionForm.show(player);if(action.canceled||action.selection===2){await showKeys();return;}
+  const actions={...(current.actions??{})};if(action.selection===0)actions[key]="fire";else delete actions[key];
+  writeConfig(block,{...current,actions});await showKeys();
+ };
+ const showSource=async()=>{
+  const current=readConfig(block),form=new ActionFormData().title("Steel Sliding Breech - Trigger")
+   .body("Choose how this stationary breech receives its firing trigger.")
+   .button("Manual interaction").button("Redstone").button("Back");
+  const result=await form.show(player);if(result.canceled||result.selection===2){await showMain();return;}
+  writeConfig(block,{...current,trigger:result.selection===1?"redstone":"manual"});await showMain();
+ };
+ await showMain();
 }
 function fireFromRedstone(block){
  if(locks.has(positionKey(block)))return;locks.add(positionKey(block));
