@@ -1,6 +1,7 @@
 name: Cannons Reforged Core Tests
 
 on:
+  workflow_dispatch:
   push:
     branches: [Developments]
     paths:
