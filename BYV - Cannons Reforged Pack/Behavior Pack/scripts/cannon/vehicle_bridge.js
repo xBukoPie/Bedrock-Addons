@@ -3,6 +3,7 @@ import {ActionFormData,ModalFormData} from "@minecraft/server-ui";
 import {inspectCannon,getCannonPartIds} from "./assembly.js";
 import {getRangeForBarrelCount} from "./range.js";
 import {spawnProjectile} from "./projectiles.js";
+import {machineSettingsKey,openMachineSettings} from "./machine_settings.js";
 const SEAT="rc_bv:controller_seat_entity",CHASSIS="rc_bv:vehicle_chassis",MOVABLE="rc_bv:movable_block";
 const ROUND_ITEM="bvc:cannon_round",WRENCH="rc_bv:wrench",WIRELESS="rc_bv:wireless_control";
 const CONFIG_KEY="bvc:mobile_config",LINK_KEY="bvc:cannon_links";
@@ -111,26 +112,11 @@ function findCannon(player,targetBlock,targetEntity){
   const score=off*4+along*.02;if(!best||score<best.score)best={...cannon,score};
  }return best;
 }
-function readConfig(cannon){
- try{const v=JSON.parse(cannon.breech.entity.getDynamicProperty(CONFIG_KEY)??"{}");if(v&&["manual","seat","wireless"].includes(v.mode))return {mode:v.mode,actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
- return {mode:"manual",actions:{jump:"fire"}};
-}
-function writeConfig(cannon,cfg){
- const clean={mode:["manual","seat","wireless"].includes(cfg.mode)?cfg.mode:"manual",actions:{}};
- for(const k of ["forward","back","left","right","jump"])if(cfg.actions?.[k]==="fire")clean.actions[k]="fire";
- cannon.breech.entity.setDynamicProperty(CONFIG_KEY,JSON.stringify(clean));return clean;
-}
 async function openSettings(player,cannon){
- if(!valid(player)||!valid(cannon?.breech?.entity))return;const cfg=readConfig(cannon);
- const f=new ActionFormData().title("Cannon Settings").body("Choose the firing control source. Loading and unloading remain manual.");
- f.button("Manual interaction").button("Controller seat").button("BYV wireless control").button("Cancel");
- const r=await f.show(player);if(r.canceled||r.selection===3)return;cfg.mode=["manual","seat","wireless"][r.selection];
- if(cfg.mode==="seat"){
-  const m=new ModalFormData().title("Seat controls");
-  for(const [k,label] of [["forward","Forward"],["back","Back"],["left","Left"],["right","Right"],["jump","Jump"]])m.toggle(label,{defaultValue:cfg.actions[k]==="fire"});
-  const a=await m.show(player);if(a.canceled)return;cfg.actions={};["forward","back","left","right","jump"].forEach((k,i)=>{if(a.formValues?.[i]===true)cfg.actions[k]="fire";});
- }
- writeConfig(cannon,cfg);player.sendMessage("§aCannon settings saved.");
+ if(!valid(player)||!valid(cannon?.breech?.entity))return;
+ const pos=restorationPosition(cannon.seat,cannon.breech.offset);
+ const worldKey=machineSettingsKey(cannon.seat.dimension.id,pos);
+ await openMachineSettings(player,{worldKey,entity:cannon.breech.entity});
 }
 function pairWireless(player,cannon){
  const inv=player.getComponent("minecraft:inventory")?.container,slot=player.selectedSlotIndex,item=inv?.getItem(slot);if(item?.typeId!==WIRELESS)return;
@@ -167,13 +153,13 @@ function pollSeatControls(){
   const mount=player.getComponent("minecraft:riding")?.entityRidingOn;if(!valid(mount)||mount.typeId!==SEAT)continue;
   const mv=player.inputInfo.getMovementVector(),next={forward:mv.y>.3,back:mv.y<-.3,left:mv.x>.3,right:mv.x<-.3,jump:player.inputInfo.getButtonState(InputButton.Jump)===ButtonState.Pressed};
   const previous=seatInput.get(player.id)??{};
-  for(const cannon of scanSeat(mount)){const cfg=readConfig(cannon);if(cfg.mode==="seat"&&Object.keys(next).some(k=>next[k]&&!previous[k]&&cfg.actions[k]==="fire"))queue(player,cannon);}
+  for(const cannon of scanSeat(mount)){}
   seatInput.set(player.id,next);
  }catch{}
 }
 function fireWireless(player,item){
  let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links)||!links.length)return;
- for(const seat of seatsNear(player))for(const cannon of scanSeat(seat))if(links.includes(cannon.breech.entity.id)&&readConfig(cannon).mode==="wireless")queue(player,cannon);
+ for(const seat of seatsNear(player))for(const cannon of scanSeat(seat))
 }
 export function registerVehicleBridge(){
  world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
