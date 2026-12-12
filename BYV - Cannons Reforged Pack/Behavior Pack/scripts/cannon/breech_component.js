@@ -44,10 +44,11 @@ export function registerBreechComponent(registry){
  world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
   try{const {block,player,itemStack}=e;if(block?.typeId!=="bvc:steel_sliding_breech"||!player)return;
    const id=itemStack?.typeId;if(id!==ROUND_ITEM&&id!==WRENCH)return;
+   e.cancel=true;
    const k=player.id+":"+posKey(block),now=system.currentTick;
    if(now-(interactionTicks.get(k)??-1000)<4)return;
    interactionTicks.set(k,now);
-   e.cancel=true;system.run(()=>{try{interact(block,player,itemStack);}catch(err){try{player.sendMessage("§cBreech interaction failed: "+err);}catch{}}});
+   system.run(()=>{try{interact(block,player,itemStack);}catch(err){try{player.sendMessage("§cBreech interaction failed: "+err);}catch{}}});
   }catch{}
  });
  world.afterEvents.playerPlaceBlock.subscribe(e=>track(e.block));
