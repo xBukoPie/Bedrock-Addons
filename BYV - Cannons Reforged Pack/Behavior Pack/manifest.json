@@ -1,0 +1,65 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "authors": [
+      "xBukoPie"
+    ],
+    "product_type": "addon"
+  },
+  "header": {
+    "name": "BYV Cannons Reforged BP",
+    "description": "Independent cannon systems for Build Your Vehicle.",
+    "uuid": "7d4f3a91-2c86-4e1b-9a53-6f0d8b2c417e",
+    "pack_scope": "world",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "1a6c9e32-5f74-4b08-8d21-3c7e9a5f204b",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "8b2e5d70-1c49-4a36-9f82-6d3b7e1a509c",
+      "entry": "scripts/main.js",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.2.0"
+    },
+    {
+      "uuid": "bb513326-a899-46b1-acb2-4cd9992fa94d",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
