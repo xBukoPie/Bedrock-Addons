@@ -12,7 +12,7 @@ An independent recreation and improvement of the cannon systems used with Build 
 
 ## Current milestone
 
-The pack now has Behavior/Resource Pack manifests, four prototype placeable blocks, a breech interaction that inspects the assembly, a configurable barrel-length progression model, and pure Node.js unit tests. The block appearance is temporary. Loading, firing, projectile flight, BYV moving-contraption integration, and original art assets remain future milestones.
+The pack has Behavior/Resource Pack manifests, four placeable cannon blocks, a breech interaction that inspects the assembly, a configurable barrel-length progression model, and pure Node.js unit tests. Each cannon part now has a dedicated original 16×16 texture registered in the resource-pack terrain atlas. The blocks still use placeholder full-cube geometry; distinct 3D models, loading, firing, projectile flight, and BYV moving-contraption integration remain future milestones.
 
 ## Range tuning
 
