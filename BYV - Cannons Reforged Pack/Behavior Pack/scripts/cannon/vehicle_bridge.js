@@ -288,10 +288,6 @@ function pollSeatControls(){
   seatInput.set(player.id,next);
  }catch{}
 }
-function fireWireless(player,item){
- let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links)||!links.length)return;
- for(const seat of seatsNear(player))for(const cannon of scanSeat(seat))if(links.includes(cannon.breech.entity.id)&&readConfig(cannon).mode==="wireless")queue(player,cannon);
-}
 export function registerVehicleBridge(){
  world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
   try{const {player,block,itemStack}=event,id=itemStack?.typeId;if(!player||!block||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
