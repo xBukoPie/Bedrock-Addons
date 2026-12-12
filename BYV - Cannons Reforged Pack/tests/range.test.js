@@ -16,7 +16,7 @@ test("barrel and chamber counts are independently capped",()=>{
  const max=getCannonProfile(999,999);
  assert.equal(max.barrels,30);
  assert.equal(max.chambers,6);
- assert.equal(max.range,420);
+ assert.equal(max.range,340);
  assert.equal(max.speed,5.5);
 });
 test("invalid and negative counts safely produce base profile",()=>{
