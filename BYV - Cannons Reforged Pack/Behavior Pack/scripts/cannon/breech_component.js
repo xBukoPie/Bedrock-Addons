@@ -1,5 +1,5 @@
 import {ItemStack,system,world} from "@minecraft/server";
-import {ActionFormData,ModalFormData} from "@minecraft/server-ui";
+import {ActionFormData} from "@minecraft/server-ui";
 import {inspectCannon} from "./assembly.js";
 import {fireCannon} from "./fire.js";
 const ROUND_ITEM="bvc:cannon_round";
@@ -7,8 +7,8 @@ const tracked=new Map(),redstoneState=new Map(),locks=new Set();
 function positionKey(block){const p=block.location;return `bvc:breech:${block.dimension.id}:${p.x},${p.y},${p.z}`;}
 function configKey(block){return positionKey(block)+":config";}
 function loadKey(block){return positionKey(block)+":loaded";}
-function readConfig(block){try{const v=world.getDynamicProperty(configKey(block));if(typeof v==="string"){const c=JSON.parse(v);if(c&&["manual","redstone"].includes(c.trigger))return c;}}catch{}return {trigger:"manual"};}
-function writeConfig(block,cfg){world.setDynamicProperty(configKey(block),JSON.stringify({trigger:cfg.trigger==="redstone"?"redstone":"manual"}));}
+function readConfig(block){try{const v=world.getDynamicProperty(configKey(block));if(typeof v==="string"){const c=JSON.parse(v);if(c&&["manual","redstone"].includes(c.trigger))return c;if(c&&["seat","wireless"].includes(c.mode))return {...c,trigger:"manual"};}}catch{}return {trigger:"manual"};}
+function writeConfig(block,cfg){let current={};try{current=JSON.parse(world.getDynamicProperty(configKey(block))??"{}");}catch{}world.setDynamicProperty(configKey(block),JSON.stringify({...current,trigger:cfg.trigger==="redstone"?"redstone":"manual"}));}
 function setLoaded(block,value){block.setPermutation(block.permutation.withState("bvc:loaded",value));world.setDynamicProperty(loadKey(block),value);}
 function syncLoadedState(block){try{const saved=world.getDynamicProperty(loadKey(block));const current=block.permutation.getState("bvc:loaded")===true;if(typeof saved==="boolean"&&saved!==current)block.setPermutation(block.permutation.withState("bvc:loaded",saved));}catch{}}
 function getBlockTypeId(dimension,position){try{return dimension.getBlock(position)?.typeId??"minecraft:air";}catch{return "bvc:unavailable";}}
