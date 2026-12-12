@@ -1,56 +1,67 @@
-import {ItemStack,world} from "@minecraft/server";
+import {ItemStack,system,world} from "@minecraft/server";
+import {ActionFormData,ModalFormData} from "@minecraft/server-ui";
 import {inspectCannon} from "./assembly.js";
 import {fireCannon} from "./fire.js";
 const ROUND_ITEM="bvc:cannon_round";
-function loadKey(block){const p=block.location;return `bvc:load:${block.dimension.id}:${p.x},${p.y},${p.z}`;}
-function setLoaded(block,value){
- block.setPermutation(block.permutation.withState("bvc:loaded",value));
- try{world.setDynamicProperty(loadKey(block),value);}catch{}
-}
-function syncLoadedState(block){
- try{
-  const saved=world.getDynamicProperty(loadKey(block));
-  const current=block.permutation.getState("bvc:loaded")===true;
-  if(typeof saved==="boolean"&&saved!==current)block.setPermutation(block.permutation.withState("bvc:loaded",saved));
- }catch{}
-}
+const tracked=new Map(),redstoneState=new Map(),locks=new Set();
+function positionKey(block){const p=block.location;return `bvc:breech:${block.dimension.id}:${p.x},${p.y},${p.z}`;}
+function configKey(block){return positionKey(block)+":config";}
+function loadKey(block){return positionKey(block)+":loaded";}
+function readConfig(block){try{const v=world.getDynamicProperty(configKey(block));if(typeof v==="string"){const c=JSON.parse(v);if(c&&["manual","redstone"].includes(c.trigger))return c;}}catch{}return {trigger:"manual"};}
+function writeConfig(block,cfg){world.setDynamicProperty(configKey(block),JSON.stringify({trigger:cfg.trigger==="redstone"?"redstone":"manual"}));}
+function setLoaded(block,value){block.setPermutation(block.permutation.withState("bvc:loaded",value));world.setDynamicProperty(loadKey(block),value);}
+function syncLoadedState(block){try{const saved=world.getDynamicProperty(loadKey(block));const current=block.permutation.getState("bvc:loaded")===true;if(typeof saved==="boolean"&&saved!==current)block.setPermutation(block.permutation.withState("bvc:loaded",saved));}catch{}}
 function getBlockTypeId(dimension,position){try{return dimension.getBlock(position)?.typeId??"minecraft:air";}catch{return "bvc:unavailable";}}
 function getInventory(player){return player.getComponent("minecraft:inventory")?.container;}
 function load(block,player,container,slot,item){
  if(item?.typeId!==ROUND_ITEM){player.sendMessage("§eHold a Cannon Round and interact to load this breech.");return;}
  const amount=item.amount-1;
- try{
-  setLoaded(block,true);
-  container.setItem(slot,amount>0?new ItemStack(ROUND_ITEM,amount):undefined);
-  player.sendMessage("§aCannon loaded.");
- }catch(error){
-  try{setLoaded(block,false);container.setItem(slot,item);}catch{}
-  player.sendMessage(`§cUnable to load cannon: ${error}.`);
- }
+ try{setLoaded(block,true);container.setItem(slot,amount>0?new ItemStack(ROUND_ITEM,amount):undefined);}
+ catch(error){try{setLoaded(block,false);container.setItem(slot,item);}catch{}player.sendMessage(`§cUnable to load cannon: ${error}.`);}
 }
 function unload(block,player,container){
  try{setLoaded(block,false);}catch(error){player.sendMessage(`§cUnable to unload cannon: ${error}.`);return;}
  const leftover=container.addItem(new ItemStack(ROUND_ITEM,1));
- if(leftover){try{setLoaded(block,true);}catch{}player.sendMessage("§cYour inventory is full. Make room before unloading.");return;}
- player.sendMessage("§eCannon unloaded. The round was returned to your inventory.");
+ if(leftover){try{setLoaded(block,true);}catch{}player.sendMessage("§cYour inventory is full. Make room before unloading.");}
+}
+function validAssembly(block){const facing=block.permutation.getState("minecraft:facing_direction");return inspectCannon({breechPosition:block.location,facing,readTypeId:p=>getBlockTypeId(block.dimension,p)});}
+async function openConfiguration(block,player){
+ const cfg=readConfig(block),loaded=block.permutation.getState("bvc:loaded")===true;
+ const form=new ActionFormData().title("Steel Sliding Breech").body(`Status: ${loaded?"Loaded":"Unloaded"}\nTrigger: ${cfg.trigger==="redstone"?"Redstone":"Manual"}\n\nLoading and unloading are handled by the Cannon Round item and crouch-interaction.`);
+ if(loaded)form.button("Fire cannon");
+ form.button(cfg.trigger==="redstone"?"Switch to manual trigger":"Switch to redstone trigger").button("Close");
+ const result=await form.show(player);if(result.canceled)return;
+ if(loaded&&result.selection===0){const assembly=validAssembly(block);if(!assembly.valid){player.sendMessage(`§cCannon assembly incomplete or invalid: ${assembly.reason}.`);return;}const shot=fireCannon({block,player,assembly});if(!shot.ok)player.sendMessage(`§cUnable to fire cannon: ${shot.reason}.`);return;}
+ const toggleIndex=loaded?1:0;if(result.selection!==toggleIndex)return;
+ const next={trigger:cfg.trigger==="redstone"?"manual":"redstone"};writeConfig(block,next);player.sendMessage(`§aBreech trigger set to ${next.trigger}.`);
+}
+function fireFromRedstone(block){
+ if(locks.has(positionKey(block)))return;locks.add(positionKey(block));
+ try{
+  syncLoadedState(block);if(block.permutation.getState("bvc:loaded")!==true)return;
+  const assembly=validAssembly(block);if(!assembly.valid)return;
+  const result=fireCannon({block,assembly});if(!result.ok)console.warn(`[BYV Cannons Reforged] Redstone fire failed: ${result.reason}`);
+ }catch(error){console.warn(`[BYV Cannons Reforged] Redstone trigger failed: ${error}`);}
+ finally{locks.delete(positionKey(block));}
 }
 export function registerBreechComponent(registry){
  registry.registerCustomComponent("bvc:cannon_breech",{onPlayerInteract(event){
   const {block,player}=event;if(!block||!player)return;
-  syncLoadedState(block);
-  const facing=block.permutation.getState("minecraft:facing_direction");
-  const assembly=inspectCannon({breechPosition:block.location,facing,readTypeId:p=>getBlockTypeId(block.dimension,p)});
-  if(!assembly.valid){player.sendMessage(`§cCannon assembly incomplete or invalid: ${assembly.reason}.`);return;}
+  syncLoadedState(block);tracked.set(positionKey(block),{dimension:block.dimension,location:block.location});
   const container=getInventory(player);if(!container){player.sendMessage("§cPlayer inventory is unavailable.");return;}
   const slot=player.selectedSlotIndex,item=container.getItem(slot),loaded=block.permutation.getState("bvc:loaded")===true;
-  if(loaded){
-   if(player.isSneaking){unload(block,player,container);return;}
-   const result=fireCannon({block,player,assembly});
-   if(!result.ok){player.sendMessage(`§cUnable to fire cannon: ${result.reason}.`);return;}
-   try{world.setDynamicProperty(loadKey(block),false);}catch{}
-   player.sendMessage(`§aCannon fired. Maximum travel budget: ${result.range} blocks.`);return;
-  }
-  if(player.isSneaking){player.sendMessage("§eHold a Cannon Round and interact normally to load the breech.");return;}
-  load(block,player,container,slot,item);
+  if(player.isSneaking){if(loaded)unload(block,player,container);return;}
+  if(item?.typeId===ROUND_ITEM){if(!loaded)load(block,player,container,slot,item);return;}
+  openConfiguration(block,player).catch(error=>player.sendMessage(`§cBreech configuration failed: ${error}.`));
  }});
+ system.runInterval(()=>{
+  for(const [key,entry] of tracked){
+   try{
+    const block=entry.dimension.getBlock(entry.location);if(!block||block.typeId!=="bvc:steel_sliding_breech"){tracked.delete(key);redstoneState.delete(key);continue;}
+    if(readConfig(block).trigger!=="redstone"){redstoneState.set(key,false);continue;}
+    const power=block.getRedstonePower()>0,previous=redstoneState.get(key)===true;redstoneState.set(key,power);
+    if(power&&!previous)fireFromRedstone(block);
+   }catch{tracked.delete(key);redstoneState.delete(key);}
+  }
+ },2);
 }
