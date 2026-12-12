@@ -45,7 +45,7 @@ function fireFromRedstone(block){
  finally{locks.delete(positionKey(block));}
 }
 export function registerBreechComponent(registry){
- registry.registerCustomComponent("bvc:cannon_breech",{onPlayerInteract(event){
+ registry.registerCustomComponent("bvc:cannon_breech",{onPlace(event){const block=event.block;if(block)tracked.set(positionKey(block),{dimension:block.dimension,location:block.location});},onPlayerInteract(event){
   const {block,player}=event;if(!block||!player)return;
   syncLoadedState(block);tracked.set(positionKey(block),{dimension:block.dimension,location:block.location});
   const container=getInventory(player);if(!container){player.sendMessage("§cPlayer inventory is unavailable.");return;}
