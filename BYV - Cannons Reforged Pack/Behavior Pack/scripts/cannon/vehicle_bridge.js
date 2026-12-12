@@ -114,7 +114,7 @@ function findCannon(player,targetBlock,targetEntity){
 function mobileConfigKey(seat,breech){const p=restorationPosition(seat,breech.offset);return `bvc:breech:${seat.dimension.id}:${p.x},${p.y},${p.z}:config`;}
 const KEY_OPTIONS=[["forward","Forward"],["back","Backward"],["left","Left"],["right","Right"],["jump","Jump"]];
 const COLOR_OPTIONS=["White","Orange","Magenta","Light Blue","Yellow","Lime","Pink","Gray","Light Gray","Cyan","Purple","Blue","Brown","Green","Red","Black"];
-function mobileConfigKey(seat,breech){const p=restorationPosition(seat,breech.offset);return `bvc:breech:${seat.dimension.id}:${p.x},${p.y},${p.z}:config`;}
+
 function readConfig(cannon){
  let raw;try{raw=cannon.breech.entity.getDynamicProperty(CONFIG_KEY);}catch{}
  if(typeof raw!=="string")try{raw=world.getDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech));}catch{}
