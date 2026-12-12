@@ -39,6 +39,7 @@ export async function showBYVSettings(player,options){
    try{
     const picker=new ui.ActionFormData().title("Color").body("Select a color.");
     for(const entry of colors)picker.button(entry);
+    form.close();
     const result=await picker.show(player);
     if(result.canceled||!colors[result.selection])return;
     currentColor=colors[result.selection];
