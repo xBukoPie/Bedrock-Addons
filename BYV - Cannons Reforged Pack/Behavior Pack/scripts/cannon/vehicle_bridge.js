@@ -169,8 +169,7 @@ async function openSettings(player,cannon){
  const source=section("source","Trigger source","Redstone works on stationary breeches. Use the BYV controller input for breeches mounted on physics objects.");
  for(const [mode,label] of [["manual","Manual interaction"],["seat","BYV controller"],["wireless","BYV wireless controller"],["redstone","Redstone"]])form.button(label,()=>save({mode}),{visible:source.visible,disabled:cfg.mode===mode});form.label(status,source);back("source");
  const color=section("color","Breech color","Saved with this breech configuration.");
- const colorIndex=COLOR_OPTIONS.indexOf(cfg.color);
- form.dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:Math.max(0,colorIndex),callback:value=>save({color:COLOR_OPTIONS[value]})},{visible:color.visible});
+ for(const value of COLOR_OPTIONS)form.button(value,()=>save({color:value}),{visible:color.visible,disabled:cfg.color===value});
  form.label(status,color);back("color");
  refresh();await form.show();
 }
