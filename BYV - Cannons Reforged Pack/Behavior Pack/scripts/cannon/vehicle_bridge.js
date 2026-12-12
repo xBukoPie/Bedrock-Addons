@@ -232,7 +232,7 @@ function fireWireless(player,item){
 export function registerVehicleBridge(){
  world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
   try{const {player,block,itemStack}=event,id=itemStack?.typeId;if(!player||!block||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
-   if(BYV_BYPASS.has(id)||PART_IDS.has(block.typeId)||block.typeId==="rc_bv:controller_seat")return;
+   if(BYV_BYPASS.has(id)||(PART_IDS.has(block.typeId)&&id!==WIRELESS)||block.typeId==="rc_bv:controller_seat")return;
    const cannon=findCannon(player,block);if(!cannon)return;event.cancel=true;
    if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS)queue(player,cannon,"pair");else queue(player,cannon);
   }catch{}
