@@ -29,7 +29,7 @@ function offset(origin, direction, distance) {
  * `readTypeId(position)` is injected so the scanner remains runtime-independent.
  * Valid order: breech -> zero or more chambers -> one or more barrels -> optional muzzle.
  */
-export function inspectCannon({ breechPosition, facing, readTypeId, maxBarrels = 24, maxChambers = 4 }) {
+export function inspectCannon({ breechPosition, facing, readTypeId, maxBarrels = 30, maxChambers = 6 }) {
   if (!breechPosition || typeof readTypeId !== "function") {
     return { valid: false, reason: "invalid-input", chambers: 0, barrels: 0 };
   }
@@ -51,7 +51,7 @@ export function inspectCannon({ breechPosition, facing, readTypeId, maxBarrels =
     const position = offset(breechPosition, direction, distance);
     const typeId = readTypeId(position);
 
-    if (typeId === PARTS.chamber && phase === "chambers") {
+    if (typeId === PARTS.chamber && phase === "barrels") {\n      return { valid: false, reason: "chamber-after-barrel", chambers, barrels, lastPartPosition };\n    }\n\n    if (typeId === PARTS.chamber && phase === "chambers") {
       chambers += 1;
       lastPartPosition = position;
       if (chambers > maxChambers) {
