@@ -25,6 +25,23 @@ function partType(e){
  try{const id=e.getDynamicProperty("rc_bv:original_type");if(PART_IDS.has(id))return id;}catch{}
 }
 function riders(e){try{return e.getComponent("minecraft:rideable")?.getRiders()??[];}catch{return [];}}
+function riding(e){try{return e.getComponent("minecraft:riding")?.entityRidingOn;}catch{return undefined;}}
+function seatForLinkedBreech(entity){
+ const seen=new Set();let current=entity;
+ for(let i=0;i<8&&valid(current)&&!seen.has(current.id);i++){
+  seen.add(current.id);
+  if(current.typeId===SEAT)return current;
+  current=riding(current);
+ }
+ return undefined;
+}
+function resolveLinkedCannon(entityId){
+ let entity;try{entity=world.getEntity(entityId);}catch{return undefined;}
+ if(!valid(entity)||entity.typeId!==MOVABLE)return undefined;
+ const seat=seatForLinkedBreech(entity);
+ if(!valid(seat)||seat.dimension.id!==entity.dimension.id)return undefined;
+ return scanSeat(seat).find(c=>c.breech.entity.id===entityId);
+}
 function collectParts(seat){
  const queue=riders(seat).slice(),seen=new Set(),parts=[];
  for(let i=0;i<queue.length&&i<4096;i++){const e=queue[i];if(!valid(e)||seen.has(e.id))continue;seen.add(e.id);
@@ -152,7 +169,7 @@ function pairWireless(player,cannon){
 }
 function openControllerSettings(player){
  const held=heldWireless(player);if(!held)return;
- const found=seatsNear(player).flatMap(s=>scanSeat(s)).filter(c=>held.links.includes(c.breech.entity.id));
+ const found=held.links.map(resolveLinkedCannon).filter(Boolean);
  const states=held.links.map(id=>{const c=found.find(x=>x.breech.entity.id===id);return c?(syncLoad(c.seat,c.breech)?"Loaded":"Empty"):"Unavailable";});
  const status=!held.links.length?"Not linked":states.every(s=>s==="Loaded")?"Loaded":states.every(s=>s==="Empty")?"Empty":states.join(" / ");
  new ModalFormData().title("Cannon Controller - Status: "+status).dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:COLOR_OPTIONS.indexOf(controllerColor(held.item))}).show(player).then(r=>{
@@ -166,9 +183,10 @@ function fireWireless(player){
  if(system.currentTick-(pairTicks.get(player.id)??-1000)<5)return;
  const held=heldWireless(player);if(!held||!held.links.length){player.sendMessage("§eLink this controller to a mobile cannon first.");return;}
  let found=0,ready=0;
- for(const seat of seatsNear(player))for(const cannon of scanSeat(seat)){
-  if(!held.links.includes(cannon.breech.entity.id))continue;found++;
-  if(readConfig(cannon).mode!=="controller"||readConfig(cannon).color!==controllerColor(held.item))continue;
+ for(const id of held.links){
+  const cannon=resolveLinkedCannon(id);if(!cannon)continue;found++;
+  const cfg=readConfig(cannon);
+  if(cfg.mode!=="controller"||cfg.color!==controllerColor(held.item))continue;
   if(syncLoad(cannon.seat,cannon.breech)){queue(player,cannon);ready++;}
  }
  if(!found)player.sendMessage("§eNo linked mobile cannons are available nearby.");
