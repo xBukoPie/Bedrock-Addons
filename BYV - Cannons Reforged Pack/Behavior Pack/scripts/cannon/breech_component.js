@@ -1,5 +1,8 @@
+import { ItemStack } from "@minecraft/server";
 import { inspectCannon } from "./assembly.js";
 import { getRangeForBarrelCount } from "./range.js";
+
+const ROUND_ITEM = "bvc:cannon_round";
 
 function getBlockTypeId(dimension, position) {
   try {
@@ -7,6 +10,34 @@ function getBlockTypeId(dimension, position) {
   } catch {
     return "bvc:unavailable";
   }
+}
+
+function getInventory(player) {
+  const inventory = player.getComponent("minecraft:inventory");
+  return inventory?.container;
+}
+
+function loadCannon(block, player, container, slot, heldItem) {
+  if (heldItem?.typeId !== ROUND_ITEM) {
+    player.sendMessage("§eHold a Cannon Round and interact to load this breech.");
+    return;
+  }
+
+  const nextAmount = heldItem.amount - 1;
+  container.setItem(slot, nextAmount > 0 ? new ItemStack(ROUND_ITEM, nextAmount) : undefined);
+  block.setPermutation(block.permutation.withState("bvc:loaded", true));
+  player.sendMessage("§aCannon loaded.");
+}
+
+function unloadCannon(block, player, container) {
+  const leftover = container.addItem(new ItemStack(ROUND_ITEM, 1));
+  if (leftover) {
+    player.sendMessage("§cYour inventory is full. Make room before unloading.");
+    return;
+  }
+
+  block.setPermutation(block.permutation.withState("bvc:loaded", false));
+  player.sendMessage("§eCannon unloaded. The round was returned to your inventory.");
 }
 
 export function registerBreechComponent(blockComponentRegistry) {
@@ -27,10 +58,30 @@ export function registerBreechComponent(blockComponentRegistry) {
         return;
       }
 
-      const range = getRangeForBarrelCount(assembly.barrels);
-      player.sendMessage(
-        `§aCannon assembly recognized: ${assembly.chambers} chamber(s), ${assembly.barrels} barrel section(s). Estimated in-game travel budget: ${range} blocks.`,
-      );
+      const container = getInventory(player);
+      if (!container) {
+        player.sendMessage("§cPlayer inventory is unavailable.");
+        return;
+      }
+
+      const slot = player.selectedSlotIndex;
+      const heldItem = container.getItem(slot);
+      const isLoaded = block.permutation.getState("bvc:loaded") === true;
+
+      if (isLoaded) {
+        if (player.isSneaking) {
+          unloadCannon(block, player, container);
+        } else {
+          player.sendMessage("§eCannon is already loaded. Sneak-interact to unload it.");
+        }
+        return;
+      }
+
+      loadCannon(block, player, container, slot, heldItem);
+      if (block.permutation.getState("bvc:loaded") === true) {
+        const range = getRangeForBarrelCount(assembly.barrels);
+        player.sendMessage(`§7Assembly ready: ${assembly.barrels} barrel section(s), ${range}-block travel budget.`);
+      }
     },
   });
 }

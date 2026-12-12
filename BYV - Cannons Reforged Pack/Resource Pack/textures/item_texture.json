@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "bvc_cannons_reforged",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "bvc_cannon_round": {
+      "textures": "textures/items/bvc_cannon_round"
+    }
+  }
+}

@@ -12,6 +12,12 @@
             "minecraft:facing_direction"
           ]
         }
+      },
+      "states": {
+        "bvc:loaded": [
+          false,
+          true
+        ]
       }
     },
     "components": {
