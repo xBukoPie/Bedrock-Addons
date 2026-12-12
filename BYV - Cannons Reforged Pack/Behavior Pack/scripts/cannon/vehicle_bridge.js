@@ -4,6 +4,7 @@ import {getRangeForBarrelCount} from "./range.js";
 import {spawnProjectile} from "./projectiles.js";
 const SEAT="rc_bv:controller_seat_entity",CHASSIS="rc_bv:vehicle_chassis",MOVABLE="rc_bv:movable_block";
 const ROUND_ITEM="bvc:cannon_round",FLINT="minecraft:flint_and_steel";
+const BYV_BYPASS=new Set(["rc_bv:wrench","rc_bv:glue","rc_bv:honey_glue"]);
 const PARTS=getCannonPartIds(),PART_IDS=new Set(Object.values(PARTS));
 const DIRS={north:{x:0,y:0,z:-1},south:{x:0,y:0,z:1},east:{x:1,y:0,z:0},west:{x:-1,y:0,z:0},up:{x:0,y:1,z:0},down:{x:0,y:-1,z:0}};
 const ORIENT={north:[0,-90],south:[180,-90],east:[90,-90],west:[-90,-90],up:[0,0],down:[0,180]};
@@ -142,12 +143,12 @@ function queue(player,cannon){
 }
 export function registerVehicleBridge(){
  world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
-  try{const {player,block}=event;if(!player||!block||PART_IDS.has(block.typeId))return;
+  try{const {player,block}=event;if(!player||!block||PART_IDS.has(block.typeId)||block.typeId==="rc_bv:controller_seat"||BYV_BYPASS.has(event.itemStack?.typeId))return;
    const cannon=findCannon(player,block);if(!cannon)return;event.cancel=true;queue(player,cannon);
   }catch{}
  });
  world.afterEvents.playerInteractWithEntity?.subscribe(event=>{
-  try{const {player,target}=event;if(!player||target?.typeId!==MOVABLE)return;
+  try{const {player,target}=event;if(!player||target?.typeId!==MOVABLE||BYV_BYPASS.has(event.itemStack?.typeId))return;
    const cannon=findCannon(player,undefined,target);if(cannon)queue(player,cannon);
   }catch{}
  });
