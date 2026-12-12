@@ -11,7 +11,7 @@ function readConfig(block){try{const v=world.getDynamicProperty(configKey(block)
 function writeConfig(block,cfg){
  let current={};try{current=JSON.parse(world.getDynamicProperty(configKey(block))??"{}");}catch{}
  const actions={};for(const [key] of KEY_OPTIONS)if(cfg.actions?.[key]==="fire")actions[key]="fire";
- world.setDynamicProperty(configKey(block),JSON.stringify({...current,trigger:cfg.trigger==="redstone"?"redstone":"manual",actions}));
+ world.setDynamicProperty(configKey(block),JSON.stringify({...current,mode:cfg.trigger==="redstone"?"redstone":"manual",trigger:cfg.trigger==="redstone"?"redstone":"manual",actions}));
 }
 function setLoaded(block,value){block.setPermutation(block.permutation.withState("bvc:loaded",value));world.setDynamicProperty(loadKey(block),value);}
 function syncLoadedState(block){try{const saved=world.getDynamicProperty(loadKey(block));const current=block.permutation.getState("bvc:loaded")===true;if(typeof saved==="boolean"&&saved!==current)block.setPermutation(block.permutation.withState("bvc:loaded",saved));}catch{}}
