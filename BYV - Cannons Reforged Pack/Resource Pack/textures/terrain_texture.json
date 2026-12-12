@@ -1,9 +1,18 @@
 {
-  "resource_pack_name": "vanilla",
+  "resource_pack_name": "bvc_cannons_reforged",
   "texture_name": "atlas.terrain",
   "texture_data": {
-    "bvc_steel": {
-      "textures": "textures/blocks/iron_block"
+    "bvc_breech": {
+      "textures": "textures/blocks/bvc_breech"
+    },
+    "bvc_chamber": {
+      "textures": "textures/blocks/bvc_chamber"
+    },
+    "bvc_barrel": {
+      "textures": "textures/blocks/bvc_barrel"
+    },
+    "bvc_muzzle": {
+      "textures": "textures/blocks/bvc_muzzle"
     }
   }
 }
