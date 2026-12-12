@@ -1,0 +1,24 @@
+name: Cannons Reforged Core Tests
+
+on:
+  push:
+    branches: [Developments]
+    paths:
+      - "BYV - Cannons Reforged Pack/**"
+      - ".github/workflows/cannons-reforged-tests.yml"
+  pull_request:
+    paths:
+      - "BYV - Cannons Reforged Pack/**"
+      - ".github/workflows/cannons-reforged-tests.yml"
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run core unit tests
+        working-directory: "BYV - Cannons Reforged Pack"
+        run: npm test
