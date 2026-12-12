@@ -12,7 +12,7 @@ An independent recreation and improvement of the cannon systems used with Build 
 
 ## Current milestone
 
-The pack has Behavior/Resource Pack manifests, four placeable cannon blocks, a breech interaction that inspects the assembly, a configurable barrel-length progression model, and pure Node.js unit tests. Each cannon part now has a dedicated original 16×16 texture registered in the resource-pack terrain atlas. The blocks still use placeholder full-cube geometry; distinct 3D models, loading, firing, projectile flight, and BYV moving-contraption integration remain future milestones.
+The pack has Behavior/Resource Pack manifests, four placeable cannon blocks with dedicated original 16×16 textures, a breech assembly scanner, a barrel-length progression model, and an initial loading interaction. Hold a Cannon Round and interact with a valid breech to load it. Sneak-interact with a loaded breech to unload it; the round is returned to the player's inventory. The loaded state is stored as a custom breech block state. The blocks still use placeholder full-cube geometry; firing, projectile flight, distinct 3D models, and BYV moving-contraption integration remain future milestones.
 
 ## Range tuning
 
