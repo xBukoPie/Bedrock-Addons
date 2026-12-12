@@ -143,15 +143,16 @@ function interact(player,cannon){
  const inventory=player.getComponent("minecraft:inventory")?.container;if(!inventory){player.sendMessage("§cPlayer inventory is unavailable.");return;}
  const slot=player.selectedSlotIndex,item=inventory.getItem(slot),loaded=syncLoad(cannon.seat,cannon.breech);
  if(loaded){
-  if(player.isSneaking){const leftover=inventory.addItem(new ItemStack(ROUND_ITEM,1));if(leftover){player.sendMessage("§cYour inventory is full. Make room before unloading.");return;}saveLoad(cannon.seat,cannon.breech,false);player.sendMessage("§eMobile cannon unloaded.");return;}
+  if(player.isSneaking){try{saveLoad(cannon.seat,cannon.breech,false);}catch{player.sendMessage("§cUnable to unload this breech right now.");return;}const leftover=inventory.addItem(new ItemStack(ROUND_ITEM,1));if(leftover){try{saveLoad(cannon.seat,cannon.breech,true);}catch{}player.sendMessage("§cYour inventory is full. Make room before unloading.");return;}player.sendMessage("§eMobile cannon unloaded.");return;}
   const d=cannon.direction,m=cannon.muzzle;if(!d||!m){player.sendMessage("§cThe current muzzle pose could not be resolved.");return;}
   const origin={x:m.x+d.x*.8,y:m.y+d.y*.8,z:m.z+d.z*.8},range=getRangeForBarrelCount(cannon.scan.barrels);
-  const shot=spawnProjectile({dimension:cannon.seat.dimension,origin,direction:d,range,ownerId:player.id});if(!shot.ok){player.sendMessage(`§cUnable to fire mobile cannon: ${shot.reason}.`);return;}
-  saveLoad(cannon.seat,cannon.breech,false);player.sendMessage(`§aCannon fired. Maximum travel budget: ${range} blocks.`);return;
+  try{saveLoad(cannon.seat,cannon.breech,false);}catch{player.sendMessage("§cUnable to update the breech state; firing was cancelled.");return;}
+  const shot=spawnProjectile({dimension:cannon.seat.dimension,origin,direction:d,range,ownerId:player.id});if(!shot.ok){try{saveLoad(cannon.seat,cannon.breech,true);}catch{}player.sendMessage(`§cUnable to fire mobile cannon: ${shot.reason}.`);return;}
+  player.sendMessage(`§aCannon fired. Maximum travel budget: ${range} blocks.`);return;
  }
  if(player.isSneaking)return;
  if(item?.typeId!==ROUND_ITEM)return;
- const amount=item.amount-1;saveLoad(cannon.seat,cannon.breech,true);inventory.setItem(slot,amount>0?new ItemStack(ROUND_ITEM,amount):undefined);player.sendMessage("§aMobile cannon loaded.");
+ const amount=item.amount-1;try{saveLoad(cannon.seat,cannon.breech,true);inventory.setItem(slot,amount>0?new ItemStack(ROUND_ITEM,amount):undefined);}catch(error){try{saveLoad(cannon.seat,cannon.breech,false);inventory.setItem(slot,item);}catch{}player.sendMessage(`§cUnable to load mobile cannon: ${error}.`);return;}player.sendMessage("§aMobile cannon loaded.");
 }
 function queue(player,cannon,action="interact"){
  const id=cannon?.breech?.entity?.id;if(!id||locks.has(id)||system.currentTick-(cooldowns.get(id)??-1000)<5)return;
