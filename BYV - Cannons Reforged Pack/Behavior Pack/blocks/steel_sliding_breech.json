@@ -33,9 +33,7 @@
         "min_power": 0,
         "propagates_power": false
       },
-      "minecraft:custom_components": [
-        "bvc:cannon_breech"
-      ]
+      "bvc:cannon_breech": {}
     }
   }
 }
