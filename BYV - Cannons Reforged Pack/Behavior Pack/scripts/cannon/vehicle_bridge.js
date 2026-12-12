@@ -112,15 +112,18 @@ function findCannon(player,targetBlock,targetEntity){
  }return best;
 }
 function mobileConfigKey(seat,breech){const p=restorationPosition(seat,breech.offset);return `bvc:breech:${seat.dimension.id}:${p.x},${p.y},${p.z}:config`;}
+const KEY_OPTIONS=[["forward","Forward"],["back","Backward"],["left","Left"],["right","Right"],["jump","Jump"]];
+const COLOR_OPTIONS=["White","Orange","Magenta","Light Blue","Yellow","Lime","Pink","Gray","Light Gray","Cyan","Purple","Blue","Brown","Green","Red","Black"];
+function mobileConfigKey(seat,breech){const p=restorationPosition(seat,breech.offset);return `bvc:breech:${seat.dimension.id}:${p.x},${p.y},${p.z}:config`;}
 function readConfig(cannon){
  let raw;try{raw=cannon.breech.entity.getDynamicProperty(CONFIG_KEY);}catch{}
  if(typeof raw!=="string")try{raw=world.getDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech));}catch{}
- try{const v=JSON.parse(raw??"{}");if(v&&["manual","seat","wireless"].includes(v.mode))return {mode:v.mode,trigger:v.trigger==="redstone"?"redstone":"manual",actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
- return {mode:"manual",trigger:"manual",actions:{jump:"fire"}};
+ try{const v=JSON.parse(raw??"{}");if(v&&["manual","seat","redstone","wireless"].includes(v.mode))return {mode:v.mode,trigger:v.trigger==="redstone"?"redstone":"manual",color:COLOR_OPTIONS.includes(v.color)?v.color:"White",actions:v.actions&&typeof v.actions==="object"?v.actions:{}};}catch{}
+ return {mode:"manual",trigger:"manual",color:"White",actions:{jump:"fire"}};
 }
 function writeConfig(cannon,cfg){
- const clean={mode:["manual","seat","wireless"].includes(cfg.mode)?cfg.mode:"manual",trigger:cfg.trigger==="redstone"?"redstone":"manual",actions:{}};
- for(const k of ["forward","back","left","right","jump"])if(cfg.actions?.[k]==="fire")clean.actions[k]="fire";
+ const clean={mode:["manual","seat","redstone","wireless"].includes(cfg.mode)?cfg.mode:"manual",trigger:cfg.mode==="redstone"?"redstone":"manual",color:COLOR_OPTIONS.includes(cfg.color)?cfg.color:"White",actions:{}};
+ for(const [k] of KEY_OPTIONS)if(cfg.actions?.[k]==="fire")clean.actions[k]="fire";
  const raw=JSON.stringify(clean);cannon.breech.entity.setDynamicProperty(CONFIG_KEY,raw);world.setDynamicProperty(mobileConfigKey(cannon.seat,cannon.breech),raw);return clean;
 }
 function syncConfig(seat,breech){
@@ -128,20 +131,61 @@ function syncConfig(seat,breech){
  try{raw=e.getDynamicProperty(CONFIG_KEY);}catch{}
  if(typeof raw!=="string")try{raw=world.getDynamicProperty(key);}catch{}
  if(typeof raw==="string")try{e.setDynamicProperty(CONFIG_KEY,raw);}catch{}
- else try{const fallback=JSON.stringify({mode:"manual",trigger:"manual",actions:{jump:"fire"}});e.setDynamicProperty(CONFIG_KEY,fallback);world.setDynamicProperty(key,fallback);}catch{}
+ else try{const fallback=JSON.stringify({mode:"manual",trigger:"manual",color:"White",actions:{jump:"fire"}});e.setDynamicProperty(CONFIG_KEY,fallback);world.setDynamicProperty(key,fallback);}catch{}
  try{world.setDynamicProperty(key,e.getDynamicProperty(CONFIG_KEY));}catch{}
 }
 async function openSettings(player,cannon){
- if(!valid(player)||!valid(cannon?.breech?.entity))return;const cfg=readConfig(cannon);
- const f=new ActionFormData().title("Cannon Settings").body("Choose the firing control source. Loading and unloading remain manual.");
- f.button("Manual interaction").button("Controller seat").button("BYV wireless control").button("Cancel");
- const r=await f.show(player);if(r.canceled||r.selection===3)return;cfg.mode=["manual","seat","wireless"][r.selection];
- if(cfg.mode==="seat"){
-  const m=new ModalFormData().title("Seat controls");
-  for(const [k,label] of [["forward","Forward"],["back","Back"],["left","Left"],["right","Right"],["jump","Jump"]])m.toggle(label,{defaultValue:cfg.actions[k]==="fire"});
-  const a=await m.show(player);if(a.canceled)return;cfg.actions={};["forward","back","left","right","jump"].forEach((k,i)=>{if(a.formValues?.[i]===true)cfg.actions[k]="fire";});
- }
- writeConfig(cannon,cfg);player.sendMessage("§aCannon settings saved.");
+ if(!valid(player)||!valid(cannon?.breech?.entity))return;
+ let cfg=readConfig(cannon);
+ if(!ui.CustomForm||!ui.ObservableBoolean||!ui.ObservableString)return fallbackSettings(player,cannon,cfg);
+ const title=new ui.ObservableString("Steel Sliding Breech - Settings"),form=new ui.CustomForm(player,title);
+ const pages=Object.fromEntries(["main","keys","action","source","color"].map(x=>[x,{visible:new ui.ObservableBoolean(x==="main")}])); 
+ const status=new ui.ObservableString(""),keySummary=new ui.ObservableString(""),sourceSummary=new ui.ObservableString(""),colorSummary=new ui.ObservableString("");
+ const actionLabels=Object.fromEntries(KEY_OPTIONS.map(([k])=>[k,new ui.ObservableString("")]));
+ const actionButtons=Object.fromEntries(KEY_OPTIONS.map(([k])=>[k,new ui.ObservableString("")]));
+ const noAction=new ui.ObservableBoolean(true),fireAction=new ui.ObservableBoolean(false);
+ const selected= {key:"jump"};
+ const refresh=()=>{
+  keySummary.setData(KEY_OPTIONS.filter(([k])=>cfg.actions[k]==="fire").map(([,v])=>v).join(" / ")||"No firing keys assigned");
+  sourceSummary.setData(({manual:"Manual",seat:"BYV Controller",redstone:"Redstone",wireless:"BYV Wireless Controller"})[cfg.mode]??"Manual");
+  colorSummary.setData(cfg.color);
+  noAction.setData(cfg.actions[selected.key]!=="fire");fireAction.setData(cfg.actions[selected.key]==="fire");
+  for(const [k] of KEY_OPTIONS){const active=cfg.actions[k]==="fire";actionLabels[k].setData(active?"§aFire":"§8No action");actionButtons[k].setData(active?"Change action":"Assign action");}
+ };
+ const save=patch=>{try{cfg=writeConfig(cannon,{...cfg,...patch});status.setData("§aSettings saved");refresh();}catch(e){status.setData("§c"+String(e));}};
+ const go=page=>{for(const k in pages)pages[k].visible.setData(k===page);title.setData("Steel Sliding Breech - "+({main:"Settings",keys:"Controls",action:KEY_OPTIONS.find(x=>x[0]===selected.key)?.[1]??"Action",source:"Trigger",color:"Color"}[page]));refresh();};
+ const section=(page,heading,desc)=>{const v=pages[page];form.spacer(v);form.header(heading,v);if(desc)form.label(desc,v);form.spacer(v);return v;};
+ const back=page=>{form.divider(pages[page]);form.button("Back",()=>go(page==="action"?"keys":"main"),pages[page]);};
+ const main=pages.main;
+ form.spacer(main);form.label("Configure the breech controls. Assign firing to Forward, Backward, Left, Right, or Jump.",main);form.divider(main);
+ form.header("Controls",main);form.label(keySummary,main);form.button("Configure controls",()=>go("keys"),main);form.divider(main);
+ form.header("Trigger source",main);form.label(sourceSummary,main);form.button("Change trigger",()=>go("source"),main);form.divider(main);
+ form.header("Color",main);form.label(colorSummary,main);form.button("Change color",()=>go("color"),main);form.label(status,main);form.button("Close",()=>form.close(),main);
+ const keys=section("keys","Control mapping","Choose a direction and assign its action.");
+ for(const [k,label] of KEY_OPTIONS){form.header(label,keys);form.label(actionLabels[k],keys);form.button(actionButtons[k],()=>{selected.key=k;go("action");},keys);form.divider(keys);}back("keys");
+ const actions=section("action","Assigned action","Choose whether this control fires the cannon.");
+ form.button("No action",()=>save({actions:{...cfg.actions,[selected.key]:undefined}}),{visible:actions.visible,disabled:noAction});
+ form.button("Fire",()=>save({actions:{...cfg.actions,[selected.key]:"fire"}}),{visible:actions.visible,disabled:fireAction});form.label(status,actions);back("action");
+ const source=section("source","Trigger source","Redstone works on stationary breeches. Use the BYV controller input for breeches mounted on physics objects.");
+ for(const [mode,label] of [["manual","Manual interaction"],["seat","BYV controller"],["wireless","BYV wireless controller"],["redstone","Redstone"]])form.button(label,()=>save({mode}),{visible:source.visible,disabled:cfg.mode===mode});form.label(status,source);back("source");
+ const color=section("color","Breech color","Saved with this breech configuration.");
+ const colorIndex=COLOR_OPTIONS.indexOf(cfg.color);
+ form.dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:Math.max(0,colorIndex),callback:value=>save({color:COLOR_OPTIONS[value]})},{visible:color.visible});
+ form.label(status,color);back("color");
+ refresh();await form.show();
+}
+async function fallbackSettings(player,cannon,cfg){
+ const form=new ModalFormData().title("Steel Sliding Breech - Settings")
+  .dropdown("Trigger source",["Manual interaction","BYV controller","BYV wireless controller","Redstone"],{defaultValueIndex:["manual","seat","wireless","redstone"].indexOf(cfg.mode)})
+  .dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:COLOR_OPTIONS.indexOf(cfg.color)})
+  .toggle("Forward", {defaultValue:cfg.actions.forward==="fire"})
+  .toggle("Backward", {defaultValue:cfg.actions.back==="fire"})
+  .toggle("Left", {defaultValue:cfg.actions.left==="fire"})
+  .toggle("Right", {defaultValue:cfg.actions.right==="fire"})
+  .toggle("Jump", {defaultValue:cfg.actions.jump==="fire"});
+ const result=await form.show(player);if(result.canceled)return;
+ const [mode,color,...toggles]=result.formValues,actions={};KEY_OPTIONS.forEach(([k],i)=>{if(toggles[i]===true)actions[k]="fire";});
+ writeConfig(cannon,{mode:["manual","seat","wireless","redstone"][mode],color:COLOR_OPTIONS[color],actions});
 }
 function pairWireless(player,cannon){
  const inv=player.getComponent("minecraft:inventory")?.container,slot=player.selectedSlotIndex,item=inv?.getItem(slot);if(item?.typeId!==WIRELESS)return;
@@ -178,7 +222,7 @@ function pollSeatControls(){
   const mount=player.getComponent("minecraft:riding")?.entityRidingOn;if(!valid(mount)||mount.typeId!==SEAT)continue;
   const mv=player.inputInfo.getMovementVector(),next={forward:mv.y>.3,back:mv.y<-.3,left:mv.x>.3,right:mv.x<-.3,jump:player.inputInfo.getButtonState(InputButton.Jump)===ButtonState.Pressed};
   const previous=seatInput.get(player.id)??{};
-  for(const cannon of scanSeat(mount)){const cfg=readConfig(cannon);if(cfg.mode==="seat"&&Object.keys(next).some(k=>next[k]&&!previous[k]&&cfg.actions[k]==="fire"))queue(player,cannon);}
+  for(const cannon of scanSeat(mount)){const cfg=readConfig(cannon);if((cfg.mode==="seat"||cfg.mode==="wireless")&&Object.keys(next).some(k=>next[k]&&!previous[k]&&cfg.actions[k]==="fire"))queue(player,cannon);}
   seatInput.set(player.id,next);
  }catch{}
 }
@@ -192,6 +236,12 @@ export function registerVehicleBridge(){
    if(BYV_BYPASS.has(id)||PART_IDS.has(block.typeId)||block.typeId==="rc_bv:controller_seat")return;
    const cannon=findCannon(player,block);if(!cannon)return;event.cancel=true;
    if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS)queue(player,cannon,"pair");else queue(player,cannon);
+  }catch{}
+ });
+ world.beforeEvents.playerInteractWithEntity?.subscribe(event=>{
+  try{const {player,target,itemStack}=event;if(!player||itemStack?.typeId!==WRENCH||target?.typeId!==MOVABLE)return;
+   const cannon=findCannon(player,undefined,target);if(!cannon)return;
+   event.cancel=true;queue(player,cannon,"settings");
   }catch{}
  });
  world.afterEvents.playerInteractWithEntity?.subscribe(event=>{
