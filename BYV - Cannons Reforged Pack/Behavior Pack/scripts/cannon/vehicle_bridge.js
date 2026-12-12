@@ -1,5 +1,5 @@
 import {ItemStack,world,system,EquipmentSlot} from "@minecraft/server";
-import {ModalFormData} from "@minecraft/server-ui";
+import {showBYVSettings} from "./settings_ui.js";
 import {inspectCannon,getCannonPartIds} from "./assembly.js";
 import {getCannonProfile} from "./range.js";
 import {spawnProjectile} from "./projectiles.js";
@@ -149,10 +149,7 @@ function syncConfig(seat,breech){
 async function openSettings(player,cannon){
  if(!valid(player)||!valid(cannon?.breech?.entity))return;
  const cfg=readConfig(cannon),loaded=syncLoad(cannon.seat,cannon.breech);
- const r=await new ModalFormData().title("Mobile Cannon - Status: "+(loaded?"Loaded":"Empty"))
-  .dropdown("Control",["Redstone","Controller"],{defaultValueIndex:cfg.mode==="redstone"?0:1})
-  .dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:COLOR_OPTIONS.indexOf(cfg.color)}).show(player);
- if(r.canceled)return;writeConfig(cannon,{mode:r.formValues[0]===0?"redstone":"controller",color:COLOR_OPTIONS[r.formValues[1]]});
+ await showBYVSettings(player,{title:"Mobile Cannon - Settings",status:loaded?"Loaded":"Empty",mode:cfg.mode,color:cfg.color,colors:COLOR_OPTIONS,onSave:patch=>writeConfig(cannon,{...cfg,...patch})});
 }
 function controllerColor(item){try{const c=item?.getDynamicProperty("bvc:controller_color");return COLOR_OPTIONS.includes(c)?c:"Undefined";}catch{return "Undefined";}}
 function readWirelessLinks(item){try{const a=JSON.parse(item?.getDynamicProperty(LINK_KEY)??"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,16):[];}catch{return [];}}
@@ -172,12 +169,13 @@ function openControllerSettings(player){
  const found=held.links.map(resolveLinkedCannon).filter(Boolean);
  const states=held.links.map(id=>{const c=found.find(x=>x.breech.entity.id===id);return c?(syncLoad(c.seat,c.breech)?"Loaded":"Empty"):"Unavailable";});
  const status=!held.links.length?"Not linked":states.every(s=>s==="Loaded")?"Loaded":states.every(s=>s==="Empty")?"Empty":states.join(" / ");
- new ModalFormData().title("Cannon Controller - Status: "+status).dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:COLOR_OPTIONS.indexOf(controllerColor(held.item))}).show(player).then(r=>{
-  if(r.canceled)return;const inv=player.getComponent("minecraft:inventory")?.container,item=inv?.getItem(player.selectedSlotIndex);if(item?.typeId!==WIRELESS)return;
-  const color=COLOR_OPTIONS[r.formValues[0]];item.setDynamicProperty("bvc:controller_color",color);
+ showBYVSettings(player,{title:"Cannon Controller - Settings",status,mode:"controller",color:controllerColor(held.item),colors:COLOR_OPTIONS,showMode:false,onSave:patch=>{
+  const inv=player.getComponent("minecraft:inventory")?.container,item=inv?.getItem(player.selectedSlotIndex);
+  if(item?.typeId!==WIRELESS)throw new Error("Hold the same controller while editing its settings.");
+  const color=patch.color;item.setDynamicProperty("bvc:controller_color",color);
   try{item.setLore(["§7BYV Cannons Reforged","§7Linked cannons: "+held.links.length+"/16","§7Color: "+color,"§8Right-use: fire linked cannons.","§8Crouch-use: controller settings."]);}catch{}
   inv.setItem(player.selectedSlotIndex,item);player.sendMessage("§aController color saved. Link to cannons of the same color.");
- }).catch(e=>player.sendMessage("§cController settings failed: "+e));
+ }}).catch(e=>player.sendMessage("§cController settings failed: "+e));
 }
 function fireWireless(player){
  if(system.currentTick-(pairTicks.get(player.id)??-1000)<5)return;
