@@ -147,7 +147,7 @@ async function openSettings(player,cannon){
  const selected= {key:"jump"};
  const refresh=()=>{
   keySummary.setData(KEY_OPTIONS.filter(([k])=>cfg.actions[k]==="fire").map(([,v])=>v).join(" / ")||"No firing keys assigned");
-  sourceSummary.setData(({manual:"Manual",seat:"BYV Controller",redstone:"Redstone",wireless:"BYV Wireless Controller"})[cfg.mode]??"Manual");
+  sourceSummary.setData(({manual:"Manual",seat:"BYV Controller",redstone:"Redstone",wireless:"Cannon Controller"})[cfg.mode]??"Manual");
   colorSummary.setData(cfg.color);
   noAction.setData(cfg.actions[selected.key]!=="fire");fireAction.setData(cfg.actions[selected.key]==="fire");
   for(const [k] of KEY_OPTIONS){const active=cfg.actions[k]==="fire";actionLabels[k].setData(active?"§aFire":"§8No action");actionButtons[k].setData(active?"Change action":"Assign action");}
@@ -167,7 +167,7 @@ async function openSettings(player,cannon){
  form.button("No action",()=>save({actions:{...cfg.actions,[selected.key]:undefined}}),{visible:actions.visible,disabled:noAction});
  form.button("Fire",()=>save({actions:{...cfg.actions,[selected.key]:"fire"}}),{visible:actions.visible,disabled:fireAction});form.label(status,actions);back("action");
  const source=section("source","Trigger source","Redstone works on stationary breeches. Use the BYV controller input for breeches mounted on physics objects.");
- for(const [mode,label] of [["manual","Manual interaction"],["seat","BYV controller"],["wireless","BYV wireless controller"],["redstone","Redstone"]])form.button(label,()=>save({mode}),{visible:source.visible,disabled:cfg.mode===mode});form.label(status,source);back("source");
+ for(const [mode,label] of [["manual","Manual interaction"],["seat","BYV controller seat"],["wireless","Cannon Controller"],["redstone","Redstone"]])form.button(label,()=>save({mode}),{visible:source.visible,disabled:cfg.mode===mode});form.label(status,source);back("source");
  const color=section("color","Breech color","Saved with this breech configuration.");
  for(const value of COLOR_OPTIONS)form.button(value,()=>save({color:value}),{visible:color.visible,disabled:cfg.color===value});
  form.label(status,color);back("color");
@@ -175,7 +175,7 @@ async function openSettings(player,cannon){
 }
 async function fallbackSettings(player,cannon,cfg){
  const form=new ModalFormData().title("Steel Sliding Breech - Settings")
-  .dropdown("Trigger source",["Manual interaction","BYV controller","BYV wireless controller","Redstone"],{defaultValueIndex:["manual","seat","wireless","redstone"].indexOf(cfg.mode)})
+  .dropdown("Trigger source",["Manual interaction","BYV controller","Cannon Controller","Redstone"],{defaultValueIndex:["manual","seat","wireless","redstone"].indexOf(cfg.mode)})
   .dropdown("Color",COLOR_OPTIONS,{defaultValueIndex:COLOR_OPTIONS.indexOf(cfg.color)})
   .toggle("Forward", {defaultValue:cfg.actions.forward==="fire"})
   .toggle("Backward", {defaultValue:cfg.actions.back==="fire"})
@@ -190,7 +190,7 @@ function pairWireless(player,cannon){
  const inv=player.getComponent("minecraft:inventory")?.container,slot=player.selectedSlotIndex,item=inv?.getItem(slot);if(item?.typeId!==WIRELESS)return;
  let links=[];try{links=JSON.parse(item.getDynamicProperty(LINK_KEY)??"[]");}catch{}if(!Array.isArray(links))links=[];
  if(!links.includes(cannon.breech.entity.id))links.push(cannon.breech.entity.id);
- item.setDynamicProperty(LINK_KEY,JSON.stringify([...new Set(links)].slice(0,16)));inv.setItem(slot,item);player.sendMessage("§aCannon linked to BYV Wireless Control.");
+ item.setDynamicProperty(LINK_KEY,JSON.stringify([...new Set(links)].slice(0,16)));inv.setItem(slot,item);player.sendMessage("§aCannon linked to Cannon Controller.");
 }
 function interact(player,cannon){
  if(!cannon?.breech?.entity||!valid(cannon.breech.entity)||!valid(cannon.seat))return;
