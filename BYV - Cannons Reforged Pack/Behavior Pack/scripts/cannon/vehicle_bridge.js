@@ -240,7 +240,9 @@ export function registerVehicleBridge(){
    if(id===WIRELESS){
     let targeted;
     try{const hits=player.getEntitiesFromViewDirection({maxDistance:8});const hit=hits?.find(entry=>entry.entity?.typeId===MOVABLE&&partType(entry.entity)===PARTS.breech);if(hit)targeted=findCannon(player,undefined,hit.entity);}catch{}
-    if(targeted){pairTicks.set(player.id,system.currentTick);queue(player,targeted,"pair");}else fireWireless(player);
+    if(targeted){pairTicks.set(player.id,system.currentTick);queue(player,targeted,"pair");}
+    else if(player.isSneaking)openControllerSettings(player);
+    else fireWireless(player);
     return;
    }
    if(id!==ROUND_ITEM)return;const cannon=findCannon(player);if(cannon)queue(player,cannon);
