@@ -217,9 +217,9 @@ function queue(player,cannon,action="interact"){
 export function registerVehicleBridge(){
  world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
   try{const {player,block,itemStack}=event,id=itemStack?.typeId;if(!player||!block||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
-   if(BYV_BYPASS.has(id)||(PART_IDS.has(block.typeId)&&id!==WIRELESS)||block.typeId==="rc_bv:controller_seat")return;
+   if(BYV_BYPASS.has(id)||id===WIRELESS||(PART_IDS.has(block.typeId)&&id!==WIRELESS)||block.typeId==="rc_bv:controller_seat")return;
    const cannon=findCannon(player,block);if(!cannon)return;event.cancel=true;
-   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS){pairTicks.set(player.id,system.currentTick);queue(player,cannon,"pair");}else queue(player,cannon);
+   if(id===WRENCH)queue(player,cannon,"settings");else queue(player,cannon);
   }catch{}
  });
  world.beforeEvents.playerInteractWithEntity?.subscribe(event=>{
@@ -229,15 +229,20 @@ export function registerVehicleBridge(){
   }catch{}
  });
  world.afterEvents.playerInteractWithEntity?.subscribe(event=>{
-  try{const {player,target,itemStack}=event,id=itemStack?.typeId;if(!player||target?.typeId!==MOVABLE||![ROUND_ITEM,WRENCH,WIRELESS].includes(id))return;
+  try{const {player,target,itemStack}=event,id=itemStack?.typeId;if(!player||target?.typeId!==MOVABLE||![ROUND_ITEM,WRENCH].includes(id))return;
    const cannon=findCannon(player,undefined,target);if(!cannon)return;
-   if(id===WRENCH)queue(player,cannon,"settings");else if(id===WIRELESS){pairTicks.set(player.id,system.currentTick);queue(player,cannon,"pair");}else queue(player,cannon);
+   if(id===WRENCH)queue(player,cannon,"settings");else queue(player,cannon);
   }catch{}
  });
  world.afterEvents.itemUse.subscribe(event=>{
   try{const player=event.source,id=event.itemStack?.typeId;if(!player||player.typeId!=="minecraft:player")return;
    if(id===WRENCH){const hit=player.getBlockFromViewDirection({maxDistance:8}),cannon=findCannon(player,hit?.block);if(cannon)queue(player,cannon,"settings");return;}
-   if(id===WIRELESS){if(player.isSneaking)openControllerSettings(player);else fireWireless(player);return;}
+   if(id===WIRELESS){
+    let targeted;
+    try{const hits=player.getEntitiesFromViewDirection({maxDistance:8});const hit=hits?.find(entry=>entry.entity?.typeId===MOVABLE&&partType(entry.entity)===PARTS.breech);if(hit)targeted=findCannon(player,undefined,hit.entity);}catch{}
+    if(targeted){pairTicks.set(player.id,system.currentTick);queue(player,targeted,"pair");}else fireWireless(player);
+    return;
+   }
    if(id!==ROUND_ITEM)return;const cannon=findCannon(player);if(cannon)queue(player,cannon);
   }catch{}
  });
