@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Launchers BP",
+    "description": "Stationary and vehicle-compatible launcher systems.",
+    "uuid": "5c4a1d2e-9f30-4b71-a6c8-1e2d3f4a5b60",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "2d9e7a61-3c4f-4b8a-9d10-6e2f5a7b8c90",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "7b1c3d5e-8f20-4a69-b2d4-0e6f8a1c3d50",
+      "entry": "scripts/main.js",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.2.0"
+    },
+    {
+      "uuid": "8d2f4a6c-1b3e-4d70-9a5c-2f6e8b0d1c30",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

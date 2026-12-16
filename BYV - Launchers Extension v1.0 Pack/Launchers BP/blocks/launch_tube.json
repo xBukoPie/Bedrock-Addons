@@ -1,0 +1,43 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "xbukopie:launch_tube",
+      "menu_category": {
+        "category": "equipment"
+      },
+      "states": {
+        "minecraft:cardinal_direction": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "launch_tube",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#39434C",
+      "minecraft:light_dampening": 15,
+      "minecraft:placement_direction": {
+        "enabled_states": [
+          "minecraft:cardinal_direction"
+        ]
+      }
+    }
+  }
+}

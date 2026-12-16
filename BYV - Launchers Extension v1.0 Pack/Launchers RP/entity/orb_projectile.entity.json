@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "xbukopie:orb_projectile",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/orb_projectile"
+      },
+      "geometry": {
+        "default": "geometry.launchers.orb"
+      },
+      "render_controllers": [
+        "controller.render.launchers.orb"
+      ],
+      "spawn_egg": {
+        "base_color": "#286EDC",
+        "overlay_color": "#A0DCFF"
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Launchers RP",
+    "description": "Models and textures for Launchers.",
+    "uuid": "8d2f4a6c-1b3e-4d70-9a5c-2f6e8b0d1c30",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "3e5a7c9d-2f41-4b60-8d1e-5a7c9f0b2d40",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "5c4a1d2e-9f30-4b71-a6c8-1e2d3f4a5b60",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
